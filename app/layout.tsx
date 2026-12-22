@@ -14,7 +14,7 @@ import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FormHandlerClient from "@/components/FormHandlerClient";
 import ElementorInteractions from "@/components/ElementorInteractions";
 import HeroTransition from "@/components/HeroTransition";
-import { organizationSchema, localBusinessSchema, personSchema, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { organizationSchema, localBusinessSchema, personSchema, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, DEFAULT_ROBOTS } from "@/lib/seo";
 
 const SITE_DESCRIPTION = "Guiding students through their MBBS study abroad journey";
 
@@ -67,6 +67,7 @@ export const metadata: Metadata = {
   // (e.g. "...Kazakhstan – Atlas Mentor | Atlas Mentor").
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
+  robots: DEFAULT_ROBOTS,
   icons: {
     icon: [
       { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
@@ -103,8 +104,19 @@ export default function RootLayout({
   const popupHtml = fs.readFileSync(popupHtmlPath, 'utf8');
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Elementor entrance-animation elements (.elementor-invisible) are
+            only hidden while html.js is set (see
+            globals.css). This runs before first paint, so with JavaScript
+            disabled/blocked the server-rendered content stays visible to
+            crawlers and users. If ElementorInteractions never boots (bundle
+            blocked or crashed), the fallback timer un-hides everything. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(d){var h=d.documentElement;h.classList.add('js');setTimeout(function(){if(!h.classList.contains('js-ready'))h.classList.remove('js')},4000)})(document);`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: organizationSchema() }}

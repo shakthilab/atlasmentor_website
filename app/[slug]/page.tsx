@@ -1,4 +1,6 @@
 import fs from 'fs';
+import { preload } from 'react-dom';
+import { findHeroBackground } from '@/lib/hero';
 import path from 'path';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -12,7 +14,6 @@ import {
   courseSchema,
   extractAccordionFAQs,
   faqPageSchema,
-  breadcrumbSchema,
   articleSchema,
   CONTENT_REVIEWER,
   CONTENT_LAST_REVIEWED,
@@ -22,6 +23,7 @@ import {
 } from '@/lib/seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import RichHtml from '@/components/RichHtml';
+import UniversityLinks from '@/components/UniversityLinks';
 
 const GLOBAL_STYLES = [
   "/wp-content/plugins/metronet-profile-picture/dist/blocks.style.build.css",
@@ -125,6 +127,11 @@ export default async function Page({ params }: PageProps) {
   const pageStyles = (data.stylesheets || []).filter(
     (href: string) => !GLOBAL_STYLES.includes(href)
   );
+  // Preload the hero's CSS background (the LCP element) so the browser
+  // fetches it immediately instead of after the stylesheets are parsed.
+  const heroBg = findHeroBackground(data.body, data.stylesheets || []);
+  if (heroBg) preload(heroBg, { as: 'image', fetchPriority: 'high' });
+
 
   // Process paths in body content
   const processedBody = data.body
@@ -218,12 +225,6 @@ export default async function Page({ params }: PageProps) {
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
       )}
-      {breadcrumbItems && breadcrumbItems.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: breadcrumbSchema(breadcrumbItems) }}
-        />
-      )}
 
       {/* Visible byline + freshness date: the human-readable counterpart to
           guideArticleSchema above. Keeping the two in sync (same reviewer,
@@ -239,6 +240,13 @@ export default async function Page({ params }: PageProps) {
 
       {/* Page Content */}
       <RichHtml html={processedBody} />
+
+      {/* Generated sibling links, so every university (including ones added
+          after the scraped "related posts" lists were frozen) is reachable. */}
+      {university && <UniversityLinks country={university.country} excludeSlug={slug} />}
+      {!university && studyCountry && (
+        <UniversityLinks country={studyCountry} heading={`MBBS Universities in ${studyCountry}`} />
+      )}
     </main>
   );
 }

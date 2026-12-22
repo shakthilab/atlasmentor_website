@@ -1,4 +1,6 @@
 import fs from 'fs';
+import { preload } from 'react-dom';
+import { findHeroBackground } from '@/lib/hero';
 import path from 'path';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -8,11 +10,11 @@ import {
   COUNTRY_NAMES,
   extractAccordionFAQs,
   faqPageSchema,
-  breadcrumbSchema,
   type BreadcrumbItem,
 } from '@/lib/seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import RichHtml from '@/components/RichHtml';
+import UniversityLinks from '@/components/UniversityLinks';
 
 const GLOBAL_STYLES = [
   "/wp-content/plugins/metronet-profile-picture/dist/blocks.style.build.css",
@@ -116,6 +118,11 @@ export default async function CountryPage({ params }: CountryProps) {
   const pageStyles = (data.stylesheets || []).filter(
     (href: string) => !GLOBAL_STYLES.includes(href)
   );
+  // Preload the hero's CSS background (the LCP element) so the browser
+  // fetches it immediately instead of after the stylesheets are parsed.
+  const heroBg = findHeroBackground(data.body, data.stylesheets || []);
+  if (heroBg) preload(heroBg, { as: 'image', fetchPriority: 'high' });
+
 
   // Process paths in body content
   const processedBody = data.body
@@ -154,15 +161,13 @@ export default async function CountryPage({ params }: CountryProps) {
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
       )}
-      {breadcrumbItems && breadcrumbItems.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: breadcrumbSchema(breadcrumbItems) }}
-        />
-      )}
 
       {/* Page Content */}
       <RichHtml html={processedBody} />
+
+      {/* Complete, generated list — the hub's own cards predate several
+          university pages (e.g. Siberian, Tver, Ural in Russia). */}
+      <UniversityLinks country={countryName} heading={`All MBBS Universities in ${countryName} on Atlas Mentor`} />
     </main>
   );
 }

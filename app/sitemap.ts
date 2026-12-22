@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
 
@@ -17,9 +18,34 @@ function isIndexable(data: ScrapedPageData | null): boolean {
   return !data?.robots?.includes('noindex');
 }
 
-function getFileLastModified(filePath: string): Date {
-  if (!fs.existsSync(filePath)) return new Date();
-  return fs.statSync(filePath).mtime;
+// lastmod must reflect when a page's content actually changed. File mtimes
+// on the build machine are just the checkout time (every URL previously got
+// the same build timestamp), so Google learns to ignore the field. Use each
+// data file's last git commit instead, read in one `git log` pass. If full
+// history isn't available (no git, or a shallow clone where untouched files
+// would wrongly show the shallow-boundary date), omit lastmod entirely.
+let gitDates: Map<string, Date> | null | undefined;
+function loadGitDates(): Map<string, Date> | null {
+  if (gitDates !== undefined) return gitDates;
+  gitDates = null;
+  try {
+    const opts = { cwd: process.cwd(), encoding: 'utf8' as const, stdio: ['ignore', 'pipe', 'ignore'] as ['ignore', 'pipe', 'ignore'] };
+    if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], opts).trim() !== 'false') return null;
+    const out = execFileSync('git', ['log', '--format=%x00%cI', '--name-only', '--', 'data/pages'], { ...opts, maxBuffer: 64 * 1024 * 1024 });
+    const map = new Map<string, Date>();
+    for (const commit of out.split('\0').slice(1)) {
+      const [date, ...files] = commit.trim().split('\n');
+      for (const f of files) if (f && !map.has(f)) map.set(f, new Date(date));
+    }
+    gitDates = map;
+  } catch {
+    gitDates = null;
+  }
+  return gitDates;
+}
+
+function getFileLastModified(filePath: string): Date | undefined {
+  return loadGitDates()?.get(path.relative(process.cwd(), filePath).split(path.sep).join('/'));
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

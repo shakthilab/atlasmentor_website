@@ -20,35 +20,12 @@ export default function ElementorInteractions() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // 1. Accordion click delegation handler
-    const handleAccordionToggle = (e: MouseEvent) => {
-      const toggler = (e.target as HTMLElement).closest('.ekit-accordion--toggler');
-      if (toggler) {
-        e.preventDefault();
-        
-        let targetSelector = toggler.getAttribute('data-target') || toggler.getAttribute('href');
-        if (!targetSelector) return;
-        
-        // Extract hash part if present (e.g. /#Collapse-... -> #Collapse-...) to prevent querySelector syntax errors
-        if (targetSelector.includes('#')) {
-          targetSelector = '#' + targetSelector.split('#')[1];
-        }
-        
-        const targetPanel = document.querySelector(targetSelector) as HTMLElement;
-        if (targetPanel) {
-          const isExpanded = targetPanel.classList.contains('show');
-          if (isExpanded) {
-            targetPanel.classList.remove('show');
-            toggler.classList.add('collapsed');
-            toggler.setAttribute('aria-expanded', 'false');
-          } else {
-            targetPanel.classList.add('show');
-            toggler.classList.remove('collapsed');
-            toggler.setAttribute('aria-expanded', 'true');
-          }
-        }
-      }
-    };
+    // Tell the inline fallback in app/layout.tsx that the interaction layer
+    // booted, so it keeps html.js (entrance animations) in place.
+    document.documentElement.classList.add('js', 'js-ready');
+
+    // (FAQ accordions are native <details>/<summary> — see RichHtml — so
+    // they need no click handler here.)
 
     // 2. Swiper carousels initialization helper
     const initSwipers = () => {
@@ -275,7 +252,6 @@ export default function ElementorInteractions() {
       }
     };
 
-    document.addEventListener('click', handleAccordionToggle);
     document.addEventListener('click', handleShareClick);
     
     // Clean up stale/recycled DOM node attributes and classes on route change
@@ -323,7 +299,6 @@ export default function ElementorInteractions() {
     });
 
     return () => {
-      document.removeEventListener('click', handleAccordionToggle);
       document.removeEventListener('click', handleShareClick);
       if (animObj && animObj.observer) {
         animObj.observer.disconnect();

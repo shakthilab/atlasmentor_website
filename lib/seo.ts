@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://atlasmentor.com";
 export const SITE_NAME = "Atlas Mentor";
+// Stable @id anchors so every page's Organization / EducationalOrganization /
+// Person nodes describe one entity each instead of several unlinked duplicates.
+export const ORG_ID = "https://atlasmentor.com/#organization";
+export const PERSON_ID = "https://atlasmentor.com/dr-jitesh-kumar/#person";
 export const DEFAULT_OG_IMAGE = "/wp-content/uploads/2024/07/MBBS-Dream-With-Atlas-Mentor.jpg";
 
 interface ScrapedPageData {
@@ -11,17 +15,24 @@ interface ScrapedPageData {
   robots?: string;
 }
 
-// Maps the scraped WordPress "robots" meta string (e.g. "max-image-preview:large")
-// onto Next's typed Metadata.robots shape. Only directives we've actually seen are handled.
+// Robots directive for every indexable page. Next renders this as:
+// "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
+export const DEFAULT_ROBOTS = {
+  index: true,
+  follow: true,
+  "max-video-preview": -1,
+  "max-image-preview": "large",
+  "max-snippet": -1,
+} satisfies NonNullable<Metadata["robots"]>;
+
+// Maps the scraped WordPress "robots" meta string onto Next's typed
+// Metadata.robots shape. Pages are indexable with the full DEFAULT_ROBOTS
+// directive unless the scraped string explicitly says noindex/nofollow.
 function parseRobots(robots: string | undefined): Metadata["robots"] {
-  if (!robots) return undefined;
-
-  const result: NonNullable<Metadata["robots"]> = {};
-  if (robots.includes("noindex")) result.index = false;
-  if (robots.includes("nofollow")) result.follow = false;
-  if (robots.includes("max-image-preview:large")) result["max-image-preview"] = "large";
-
-  return Object.keys(result).length > 0 ? result : undefined;
+  const noindex = robots?.includes("noindex") ?? false;
+  const nofollow = robots?.includes("nofollow") ?? false;
+  if (noindex) return { index: false, follow: !nofollow };
+  return { ...DEFAULT_ROBOTS, follow: !nofollow };
 }
 
 export function buildPageMetadata(data: ScrapedPageData | null, pathname: string): Metadata {
@@ -41,13 +52,18 @@ export function buildPageMetadata(data: ScrapedPageData | null, pathname: string
       url: canonical,
       siteName: SITE_NAME,
       type: "website",
-      images: [DEFAULT_OG_IMAGE],
+      // Each route's opengraph-image.tsx / twitter-image.tsx generates a
+      // page-specific share card (previously overridden by one generic image
+      // on all 70 pages). Point at them explicitly with the trailing slash:
+      // the auto-generated URL lacks it, so trailingSlash: true answered
+      // every social crawler with a 308 redirect first.
+      images: [{ url: `${canonical}opengraph-image/`, width: 1200, height: 630, alt: data.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: data.title,
       description,
-      images: [DEFAULT_OG_IMAGE],
+      images: [`${canonical}twitter-image/`],
     },
   };
 }
@@ -202,6 +218,7 @@ export function organizationSchema(): string {
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORG_ID,
     name: SITE_NAME,
     alternateName: "Elitestudy Abroad Pvt. Ltd.",
     url: `${SITE_URL}/`,
@@ -248,93 +265,34 @@ export function localBusinessSchema(): string {
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
+    // Same @id as organizationSchema(): one business, described by two nodes
+    // that search engines merge, rather than two separate organisations.
+    "@id": ORG_ID,
     name: SITE_NAME,
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/wp-content/uploads/2024/07/Atlas-Mentor-Pvt-Ltd.png`,
     description: "Educational consultancy based in Noida, India, guiding international medical aspirants through MBBS abroad admissions at NMC-approved universities, with particular depth in requirements for Indian students (NEET, NMC gazette compliance).",
     telephone: "+91-7859033144",
     email: "info@atlasmentor.com",
+    // Only what the site itself states. The previous streetAddress
+    // ("Noida / Delhi NCR"), postcode and city-centre coordinates were
+    // placeholders, not the office's real location. Add the full street
+    // address and accurate geo once it is published on the site (footer or
+    // Contact page) and matches the Google Business Profile exactly.
     address: {
       "@type": "PostalAddress",
-      "streetAddress": "Noida / Delhi NCR",
       "addressLocality": "Noida",
       "addressRegion": "Uttar Pradesh",
-      "postalCode": "201301",
       "addressCountry": "IN"
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 28.5355,
-      longitude: 77.3910
     },
     openingHours: "Mo-Sa 09:30-18:30",
     priceRange: "$$",
-    // NOTE: aggregateRating intentionally omitted. Google's structured-data
-    // guidelines require rating/review markup to reflect content that is
-    // genuinely visible on the page (see schema.org Review/AggregateRating
-    // policy). Re-add this only once a real, visible reviews section exists
-    // that the numbers can be traced back to — see reviewSchema() below,
-    // which is built from the actual testimonials shown on the homepage.
-  });
-}
-
-// Built from the real, visible testimonials on the homepage. Each entry here
-// must have a matching visible testimonial on the page — do not add entries
-// that aren't shown to visitors, and do not hand-adjust the numbers without
-// updating the visible copy to match.
-export const HOMEPAGE_TESTIMONIALS: {
-  author: string;
-  location: string;
-  rating: number;
-  reviewBody: string;
-}[] = [
-  {
-    author: "Rahul",
-    location: "Mumbai",
-    rating: 5,
-    reviewBody:
-      "Atlas Mentor made my dream of studying MBBS in Russia a reality. Their personalized support and guidance throughout the application process were invaluable. I'm grateful for their expertise and dedication.",
-  },
-  {
-    author: "Priya",
-    location: "Delhi",
-    rating: 5,
-    reviewBody:
-      "Choosing Atlas Mentor was the best decision for my MBBS journey in Georgia. They provided comprehensive assistance, from visa applications to pre-departure preparations. I couldn't have asked for a better support system.",
-  },
-  {
-    author: "Karan",
-    location: "Bangalore",
-    rating: 5,
-    reviewBody:
-      "Thanks to Atlas Mentor, I secured admission to a top medical university in Kazakhstan. Their team's knowledge and commitment ensured a smooth transition, and I'm excited for the opportunities ahead.",
-  },
-];
-
-export function reviewSchema(): string {
-  const ratings = HOMEPAGE_TESTIMONIALS.map((t) => t.rating);
-  const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
-
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    name: SITE_NAME,
-    url: `${SITE_URL}/`,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: avg.toFixed(1),
-      reviewCount: ratings.length,
-    },
-    review: HOMEPAGE_TESTIMONIALS.map((t) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: t.author },
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: t.rating,
-        bestRating: 5,
-      },
-      reviewBody: t.reviewBody,
-    })),
+    // NOTE: no aggregateRating/review markup. Reviews a business publishes
+    // about itself on its own site are "self-serving" under Google's review
+    // snippet guidelines: never eligible for star rich results, and a
+    // structured-data manual-action risk. (The homepage used to mark up its
+    // 3 testimonials this way.) Only add ratings sourced from an independent
+    // review platform.
   });
 }
 
@@ -342,12 +300,10 @@ export function personSchema(): string {
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": PERSON_ID,
     name: "Dr. Jitesh Kumar",
     jobTitle: "Founder & Senior Medical Education Consultant",
-    worksFor: {
-      "@type": "Organization",
-      name: SITE_NAME
-    },
+    worksFor: { "@id": ORG_ID },
     description: "Medical Doctor and Lead Educational Counselor guiding Indian students for MBBS study abroad admissions in NMC gazette compliant universities.",
     url: `${SITE_URL}/dr-jitesh-kumar/`,
     // /dr-jitesh-kumar/ is a real, on-site bio page (see data/pages/dr-jitesh-kumar.json)
@@ -410,18 +366,21 @@ export function articleSchema(opts: { headline: string; url: string; datePublish
     datePublished: opts.datePublished || CONTENT_LAST_REVIEWED,
     author: {
       "@type": "Person",
+      "@id": PERSON_ID,
       name: CONTENT_REVIEWER.name,
       jobTitle: CONTENT_REVIEWER.jobTitle,
       url: CONTENT_REVIEWER.bioUrl,
     },
     reviewedBy: {
       "@type": "Person",
+      "@id": PERSON_ID,
       name: CONTENT_REVIEWER.name,
       jobTitle: CONTENT_REVIEWER.jobTitle,
       url: CONTENT_REVIEWER.bioUrl,
     },
     publisher: {
       "@type": "Organization",
+      "@id": ORG_ID,
       name: SITE_NAME,
       url: `${SITE_URL}/`,
     },

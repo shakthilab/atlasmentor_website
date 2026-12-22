@@ -7,6 +7,30 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Canonical host is the apex domain (lib/seo.ts SITE_URL, every
+      // canonical tag and the sitemap). Send www traffic there with a single
+      // 301 so the two hostnames don't split indexing signals. (A Vercel
+      // domain-level redirect, if configured, runs before this and wins.)
+      // (trailingSlash is on, so emit the slash here to avoid a second hop.)
+      {
+        source: "/",
+        has: [{ type: "host", value: "www.atlasmentor.com" }],
+        destination: "https://atlasmentor.com/",
+        statusCode: 301,
+      },
+      {
+        // Files (robots.txt, sitemap.xml, images…) take no trailing slash.
+        source: "/:file(.*\\.[A-Za-z0-9]+)",
+        has: [{ type: "host", value: "www.atlasmentor.com" }],
+        destination: "https://atlasmentor.com/:file",
+        statusCode: 301,
+      },
+      {
+        source: "/:path+",
+        has: [{ type: "host", value: "www.atlasmentor.com" }],
+        destination: "https://atlasmentor.com/:path+/",
+        statusCode: 301,
+      },
       // Old WordPress static front page — content now lives at the homepage.
       { source: "/atlas-mentor", destination: "/", permanent: true },
       // Old WordPress placeholder/event pages with no new-site equivalent.

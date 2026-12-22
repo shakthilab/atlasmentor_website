@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useTransition } from 'react';
+import React, { useEffect, useRef, useTransition } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 
 // Overlay styling is applied by mutating the DOM node directly (via refs) rather than
@@ -28,10 +28,11 @@ export default function HeroTransition({ children }: { children: React.ReactNode
   const overlayRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Track client-side mount so the server and client render the same
-  // initial HTML (children only, no wrapper div) — prevents hydration mismatch.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
+  // The fade-in overlay is only for client-side navigations. On the initial
+  // page load it used to cover the server-rendered hero with a white overlay
+  // and fade it back in, which pushed Largest Contentful Paint back by the
+  // hydration time plus 450ms.
+  const lastPathname = useRef(pathname);
 
   // Listen to path changes to trigger the fade-in phase
   useEffect(() => {
@@ -47,6 +48,9 @@ export default function HeroTransition({ children }: { children: React.ReactNode
       setTimeout(() => window.scrollTo(0, 0), 10);
       setTimeout(() => window.scrollTo(0, 0), 100);
     }
+
+    if (lastPathname.current === pathname) return; // initial load
+    lastPathname.current = pathname;
 
     // When the path changes, find the new hero element
     const newHero = document.querySelector('main section.elementor-top-section') ||
@@ -218,12 +222,10 @@ export default function HeroTransition({ children }: { children: React.ReactNode
     };
   }, [router, pathname]);
 
-  // Before client mount, render children without the wrapper so SSR and
-  // the initial client render produce identical HTML.
-  if (!mounted) {
-    return <>{children}</>;
-  }
-
+  // Always render the wrapper (server and client alike). Previously the
+  // server rendered bare children and the client swapped in this wrapper
+  // after mount, which changed the tree shape and made React unmount and
+  // remount the entire page — repainting the hero late and hurting LCP.
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%' }}>
       <div ref={overlayRef} style={{ opacity: 0, display: 'none' }} />

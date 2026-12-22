@@ -16,21 +16,37 @@ span.ekit-accordion-title,
   background-color: #ffffff !important;
 }
 
-.elementskit-accordion .elementskit-card.active {
+.elementskit-accordion .elementskit-card[open] {
   border: 1px solid #667cb0 !important;
 }
 
-/* ElementsKit Accordion Panel Collapse & Expansion rules */
-.elementskit-accordion .collapse:not(.show),
-.elementskit-accordion .elementskit-card:not(.active) .collapse,
-.elementskit-accordion .elementskit-card:not(.active) .ekit-accordion-panel {
+/* FAQ accordions render as native <details>/<summary> (components/RichHtml.tsx):
+   every answer is in the server HTML and opens without JavaScript. */
+.elementskit-accordion summary.elementskit-card-header {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+}
+.elementskit-accordion summary.elementskit-card-header::-webkit-details-marker {
+  display: none;
+}
+.elementskit-accordion summary.elementskit-card-header > .elementskit-btn-link {
+  display: flex;
+  align-items: center;
+}
+.elementskit-accordion summary.elementskit-card-header:focus-visible {
+  outline: 2px solid #667cb0;
+  outline-offset: 2px;
+}
+/* Plus icon when closed, minus when open (replaces ElementsKit's
+   aria-expanded-driven icon swap). */
+.elementskit-accordion .elementskit-card:not([open]) .ekit_accordion_active_icon,
+.elementskit-accordion .elementskit-card[open] .ekit_accordion_normal_icon {
   display: none !important;
 }
-
-.elementskit-accordion .elementskit-card.active .collapse,
-.elementskit-accordion .elementskit-card.active .ekit-accordion-panel,
-.elementskit-accordion .collapse.show {
-  display: block !important;
+.elementskit-accordion .elementskit-card:not([open]) .ekit_accordion_normal_icon,
+.elementskit-accordion .elementskit-card[open] .ekit_accordion_active_icon {
+  display: inline-block !important;
 }
 
 /* FAQ Alignment and Spacing for Detail Pages */
@@ -41,9 +57,17 @@ span.ekit-accordion-title,
   text-align: left !important;
 }
 
-/* Keep animated elements hidden initially so scroll animations can trigger */
-.elementor-invisible {
+/* Keep animated elements hidden initially so scroll animations can trigger —
+   but only when JS is running (html.js, set by the inline script in
+   app/layout.tsx). Without JS the content must stay visible. */
+html.js .elementor-invisible {
   visibility: hidden;
+}
+
+/* Elementor's own frontend CSS (bundled in combined-global-*.css) hides
+   .elementor-invisible unconditionally — override it when JS isn't running. */
+html:not(.js) .elementor-invisible {
+  visibility: visible !important;
 }
 
 /* Ensure animation keyframes start correctly and do not flash */
