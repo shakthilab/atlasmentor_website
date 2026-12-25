@@ -14,6 +14,7 @@ import {
 } from '@/lib/seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import RichHtml from '@/components/RichHtml';
+import GuideLinks from '@/components/GuideLinks';
 import UniversityLinks from '@/components/UniversityLinks';
 
 const GLOBAL_STYLES = [
@@ -168,6 +169,7 @@ export default async function CountryPage({ params }: CountryProps) {
       {/* Complete, generated list — the hub's own cards predate several
           university pages (e.g. Siberian, Tver, Ural in Russia). */}
       <UniversityLinks country={countryName} heading={`All MBBS Universities in ${countryName} on Atlas Mentor`} />
+      <GuideLinks country={countryName} />
     </main>
   );
 }

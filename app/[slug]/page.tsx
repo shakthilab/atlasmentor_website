@@ -19,11 +19,14 @@ import {
   CONTENT_LAST_REVIEWED,
   extractFeeTableItems,
   feeTableItemListSchema,
+  ORG_ID,
+  WEBSITE_ID,
   type BreadcrumbItem,
 } from '@/lib/seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import RichHtml from '@/components/RichHtml';
 import UniversityLinks from '@/components/UniversityLinks';
+import GuideLinks from '@/components/GuideLinks';
 
 const GLOBAL_STYLES = [
   "/wp-content/plugins/metronet-profile-picture/dist/blocks.style.build.css",
@@ -152,6 +155,10 @@ export default async function Page({ params }: PageProps) {
       return [home, { name: 'Contact Us', url: canonical }];
     }
 
+    if (slug === 'about') {
+      return [home, { name: 'About Atlas Mentor', url: canonical }];
+    }
+
     if (slug === 'mbbs-abroad') {
       return [home, { name: 'MBBS Abroad', url: canonical }];
     }
@@ -186,6 +193,21 @@ export default async function Page({ params }: PageProps) {
     ? courseSchema({ universityName: university.name, country: university.country, url: canonical })
     : null;
   const faqSchema = faqPageSchema(extractAccordionFAQs(data.body));
+  // /about/ describes the organisation itself: mark it as an AboutPage whose
+  // subject is the site-wide #organization entity (see siteGraphSchema()).
+  const aboutPageSchema = slug === 'about'
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        '@id': `${canonical}#webpage`,
+        url: canonical,
+        name: data.title,
+        description: data.description,
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': ORG_ID },
+        mainEntity: { '@id': ORG_ID },
+      })
+    : null;
   const guideArticleSchema = (studyCountry || university)
     ? articleSchema({ headline: data.title || `MBBS in ${studyCountry}`, url: canonical })
     : null;
@@ -225,6 +247,9 @@ export default async function Page({ params }: PageProps) {
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
       )}
+      {aboutPageSchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: aboutPageSchema }} />
+      )}
 
       {/* Visible byline + freshness date: the human-readable counterpart to
           guideArticleSchema above. Keeping the two in sync (same reviewer,
@@ -246,6 +271,9 @@ export default async function Page({ params }: PageProps) {
       {university && <UniversityLinks country={university.country} excludeSlug={slug} />}
       {!university && studyCountry && (
         <UniversityLinks country={studyCountry} heading={`MBBS Universities in ${studyCountry}`} />
+      )}
+      {(university || studyCountry || slug === 'mbbs-abroad') && (
+        <GuideLinks country={university?.country || studyCountry} />
       )}
     </main>
   );
