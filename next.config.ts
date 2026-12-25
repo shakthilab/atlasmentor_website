@@ -54,12 +54,18 @@ const nextConfig: NextConfig = {
     const csp = [
       "default-src 'self'",
       // Razorpay's payment-button script is embedded on the homepage; GTM,
-      // Clarity and Ahrefs are the analytics/tag scripts.
-      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://checkout.razorpay.com https://*.razorpay.com",
+      // Clarity, Ahrefs and the Meta Pixel are the analytics/tag scripts.
+      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://checkout.razorpay.com https://*.razorpay.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://*.razorpay.com",
+      // GA4 beacons go to analytics.google.com and www.google.com (/g/collect)
+      // as well as *.google-analytics.com. Note `*.analytics.google.com` does
+      // NOT match the bare analytics.google.com host, and Google signals also
+      // uses *.g.doubleclick.net and the regional Google domain (.co.in for
+      // Indian visitors). Missing these silently dropped every GA4 hit from
+      // 28 Sep 2026 until this fix. See Google's GA4 CSP guidance.
+      "connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.co.in https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://www.facebook.com https://*.razorpay.com",
       // YouTube testimonial videos (homepage) and Razorpay's checkout frame.
       "frame-src https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com",
       "media-src 'self' https:",

@@ -12,6 +12,7 @@ import Popup from "@/components/Popup";
 import BodyClassManager from "@/components/BodyClassManager";
 import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FormHandlerClient from "@/components/FormHandlerClient";
+import EnquiryClickTracking from "@/components/EnquiryClickTracking";
 import ElementorInteractions from "@/components/ElementorInteractions";
 import HeroTransition from "@/components/HeroTransition";
 import { organizationSchema, localBusinessSchema, personSchema, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, DEFAULT_ROBOTS } from "@/lib/seo";
@@ -196,6 +197,7 @@ export default function RootLayout({
         <BodyClassManager />
         <ElementorInteractions />
         <FormHandlerClient />
+        <EnquiryClickTracking />
         <div id="page" className="hfeed site">
           <Header />
           <HeroTransition>

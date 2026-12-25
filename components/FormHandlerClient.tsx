@@ -1,6 +1,28 @@
 'use client';
 
 import { useEffect } from 'react';
+import { trackEvent } from '@/lib/analytics';
+
+// Mirrors the form-variant detection in app/api/leads/route.ts so GA4 lead
+// events can be segmented the same way as the Google Sheet tabs. Only
+// non-personal fields are read here.
+function describeLead(formName: string, fields: Record<string, string>) {
+  let formVariant = formName;
+  let countryInterest: string | undefined;
+  if (formName === 'Admission Form') {
+    if ('form_fields[field_6b7cd2c][]' in fields) {
+      formVariant = 'Admission Form (Homepage)';
+      countryInterest = fields['form_fields[field_e023343]'];
+    } else if ('form_fields[field_d3c26c0]' in fields) {
+      // Popup: field_e023343 holds NEET marks here, so don't send it.
+      formVariant = 'Admission Form (Popup)';
+    } else {
+      formVariant = 'Admission Form (Inner Country)';
+      countryInterest = fields['form_fields[field_e023343]'];
+    }
+  }
+  return { formVariant, countryInterest: countryInterest || undefined };
+}
 
 export default function FormHandlerClient() {
   useEffect(() => {
@@ -66,6 +88,16 @@ export default function FormHandlerClient() {
           messageContainer.innerText = 'Your submission was successful. Thank you!';
           messageContainer.style.display = 'block';
           form.reset();
+
+          // GA4 recommended lead event — mark `generate_lead` as a key event
+          // in GA4 Admin → Events so it counts as a conversion.
+          const formName = form.name || 'Generic Form';
+          const { formVariant, countryInterest } = describeLead(formName, data);
+          trackEvent('generate_lead', {
+            form_name: formName,
+            form_variant: formVariant,
+            country_interest: countryInterest,
+          });
 
           window.dispatchEvent(new CustomEvent('elementor-form-success', { detail: { form } }));
         } else {
