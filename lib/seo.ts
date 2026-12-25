@@ -95,7 +95,7 @@ export const COUNTRY_SLUGS: Record<string, string> = Object.fromEntries(
 
 // Individual university pages carry a scraped title shaped like
 // "University Name, Country – Atlas Mentor", sometimes with a trailing
-// ": Fees 2026, Admission & Ranking" suffix that introduces its own comma.
+// ": Fees 2027, Admission & Ranking" suffix that introduces its own comma.
 // Matching against the known country list (rather than the *last* comma)
 // keeps this correct regardless of how many commas follow the country name.
 const UNIVERSITY_TITLE_PATTERN = new RegExp(
