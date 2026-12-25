@@ -13,6 +13,8 @@ import BodyClassManager from "@/components/BodyClassManager";
 import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FormHandlerClient from "@/components/FormHandlerClient";
 import EnquiryClickTracking from "@/components/EnquiryClickTracking";
+import MetaPixelRouteTracking from "@/components/MetaPixelRouteTracking";
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 import ElementorInteractions from "@/components/ElementorInteractions";
 import HeroTransition from "@/components/HeroTransition";
 import { siteGraphSchema, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, DEFAULT_ROBOTS } from "@/lib/seo";
@@ -125,7 +127,8 @@ export default function RootLayout({
             t.src=v;s=b.getElementsByTagName(e)[0];
             s.parentNode.insertBefore(t,s)}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '28048966214778141');
+            fbq.disablePushState = true;
+            fbq('init', '${META_PIXEL_ID}');
             fbq('track', 'PageView');`,
           }}
         />
@@ -146,7 +149,7 @@ export default function RootLayout({
             height="1"
             width="1"
             style={{ display: "none" }}
-            src="https://www.facebook.com/tr?id=28048966214778141&ev=PageView&noscript=1"
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
             alt=""
           />
         </noscript>
@@ -154,6 +157,8 @@ export default function RootLayout({
         <ElementorInteractions />
         <FormHandlerClient />
         <EnquiryClickTracking />
+        {/* Route-change PageViews; the Pixel's own pushState tracking is off (see snippet). */}
+        <MetaPixelRouteTracking />
         <div id="page" className="hfeed site">
           <Header />
           <HeroTransition>
