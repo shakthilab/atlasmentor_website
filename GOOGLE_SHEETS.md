@@ -14,7 +14,7 @@ This document serves as a permanent reference for the Google Sheets form submiss
 1. **Frontend Form Submission**: The client-side handler in `components/FormHandlerClient.tsx` captures all submissions from the form templates (Elementor HTML markup) and POSTs them to the backend API route `/api/leads/`.
 2. **Backend API Normalization**: The API route in `app/api/leads/route.ts` identifies the source form and maps raw, system-generated fields (like `form_fields[field_d414596]`) to clean, human-readable column headers (like `Mobile Number`).
 3. **Data Logging & Forwarding**:
-   * Saves a backup JSON payload locally under `data/leads/`.
+   * In local development only (no `GOOGLE_SCRIPT_URL`), saves a JSON copy under `data/leads/` (git-ignored). Production never reports success unless the Sheet confirms.
    * Sends the structured payload to the Web App URL configured in your `.env.local` file under `GOOGLE_SCRIPT_URL`.
 4. **Google Sheets Storage**: The Google Apps Script receives the structured payload and appends the row to the corresponding sheet tab.
 
@@ -158,3 +158,62 @@ function testEmail() {
 }
 ```
 
+---
+
+## Update required for reliable delivery (Dec 2026)
+
+`app/api/leads/route.ts` now retries failed deliveries and sends an `idempotencyKey` (one per submission) plus a `"Lead ID"` payload value. The script below is backwards-compatible and makes those retries safe. **Deploy it as a new version of the same web app** (Deploy → Manage deployments → Edit → New version) so the URL does not change.
+
+What changes:
+1. **De-duplication:** a repeated `idempotencyKey` returns `{success:true, duplicate:true}` without appending a second row. It holds a script lock and remembers keys for 6 hours in `CacheService`, and checks the "Lead ID" column if you add one.
+2. **The email no longer decides success:** the row is appended first, then the email is sent in its own `try`. A mail-quota error used to return `success:false` after the row was already saved, which made the site report failure (and a retry would duplicate the row).
+3. **Optional shared secret:** set a Script Property `SCRIPT_SECRET` and the Vercel env var `GOOGLE_SCRIPT_SECRET` to the same value. Requests without it are rejected. The current web-app URL is in this public file and in git history, so anyone who has it can post rows.
+4. Optional: add a `Lead ID` header to each tab to store the ID.
+
+```javascript
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const secret = PropertiesService.getScriptProperties().getProperty("SCRIPT_SECRET");
+    if (secret && data.secret !== secret) return json_({ success: false, error: "unauthorized" });
+
+    const { targetSheet, payload } = data;
+    const key = data.idempotencyKey ? String(data.idempotencyKey) : "";
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(targetSheet);
+    if (!sheet) return json_({ success: false, error: "Sheet not found: " + targetSheet });
+
+    lock.waitLock(10000);
+    const cache = CacheService.getScriptCache();
+    if (key && (cache.get("lead:" + key) || leadIdExists_(sheet, key))) {
+      return json_({ success: true, duplicate: true });
+    }
+    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    sheet.appendRow(headers.map(function (h) { return payload.hasOwnProperty(h) ? payload[h] : ""; }));
+    if (key) cache.put("lead:" + key, "1", 21600);
+    lock.releaseLock();
+
+    let emailed = true;
+    try { sendNotificationEmail(targetSheet, payload); } catch (mailErr) { emailed = false; }
+    return json_({ success: true, duplicate: false, emailed: emailed });
+  } catch (err) {
+    return json_({ success: false, error: "script_error" });
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+function leadIdExists_(sheet, key) {
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const col = headers.indexOf("Lead ID");
+  if (col < 0 || sheet.getLastRow() < 2) return false;
+  const from = Math.max(2, sheet.getLastRow() - 499); // last 500 rows
+  return sheet.getRange(from, col + 1, sheet.getLastRow() - from + 1, 1).getValues()
+    .some(function (r) { return String(r[0]) === key; });
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+```
+Keep the existing `SHEETS_CONFIG` and `sendNotificationEmail` functions.

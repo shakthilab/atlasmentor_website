@@ -1,6 +1,16 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { randomUUID } from 'crypto';
+import { deliverToSheet, deliverOnce, isValidLeadId, sendDeliveryAlert, type DeliveryResult } from '@/lib/lead-delivery';
+
+// Up to 3 Sheets attempts (7 s each, with backoff) fit inside this budget.
+export const maxDuration = 30;
+
+// Shown to the visitor whenever a lead could not be stored, so nobody is told
+// "success" for an enquiry the team never receives.
+const FALLBACK_CONTACT =
+  'Please try again in a minute, or reach us directly on WhatsApp +91 7859033144 or call +91 8226888163.';
 
 // Helper to map raw form fields to clean Google Sheet headers
 function getMappedPayload(formName: string, fields: Record<string, string>, url: string, timestamp: string) {
@@ -62,97 +72,91 @@ function getMappedPayload(formName: string, fields: Record<string, string>, url:
 }
 
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const body = await request.json();
-    const { formName, fields, url } = body;
-    const timestamp = new Date().toISOString();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ success: false, delivered: false, message: `We could not read your enquiry. ${FALLBACK_CONTACT}` }, { status: 400 });
+  }
 
-    // Output to console for server logging
-    console.log('--- NEW LEAD RECEIVED ---');
-    console.log('Form:', formName);
-    console.log('URL:', url);
-    console.log('Fields:', JSON.stringify(fields, null, 2));
+  const { formName, fields, url, leadId: clientLeadId } = (body || {}) as {
+    formName?: unknown; fields?: unknown; url?: unknown; leadId?: unknown;
+  };
+  if (typeof formName !== 'string' || !fields || typeof fields !== 'object' || Array.isArray(fields)) {
+    return NextResponse.json({ success: false, delivered: false, message: `We could not read your enquiry. ${FALLBACK_CONTACT}` }, { status: 400 });
+  }
+  const safeFields: Record<string, string> = {};
+  for (const [k, v] of Object.entries(fields as Record<string, unknown>)) {
+    if (typeof v === 'string') safeFields[k] = v.slice(0, 2000);
+  }
+  const pageUrl = typeof url === 'string' ? url.slice(0, 500) : '';
+  let pagePath = '';
+  try { pagePath = new URL(pageUrl).pathname; } catch { /* leave empty */ }
 
-    // Save lead to local JSON files inside workspace (local dev backup only).
-    // This filesystem is read-only in production (e.g. Vercel serverless functions),
-    // so failures here must never block the Google Sheets forward below.
+  // One ID per submission, created by the browser and reused if the visitor
+  // retries after an error, so a retry never creates a second lead.
+  const leadId = isValidLeadId(clientLeadId) ? clientLeadId : randomUUID();
+  const timestamp = new Date().toISOString();
+  const { targetSheet, payload } = getMappedPayload(formName, safeFields, pageUrl, timestamp);
+
+  // Logs carry no personal data: form, tab, lead ID and outcome only.
+  const logForm = formName.replace(/[^\w .:-]/g, '').slice(0, 80);
+  const log = (status: string, extra = '') =>
+    console.log(`[lead] id=${leadId} form="${logForm}" sheet="${targetSheet || '-'}" status=${status}${extra}`);
+
+  if (!targetSheet) {
+    log('unmapped_form');
+    after(() => sendDeliveryAlert({ leadId, formName, targetSheet: '-', reason: 'unmapped_form', attempts: 0, pagePath }));
+    return NextResponse.json({ success: false, delivered: false, leadId, message: `We could not submit this form. ${FALLBACK_CONTACT}` }, { status: 422 });
+  }
+
+  const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
+  const isProduction = process.env.VERCEL_ENV === 'production' || (process.env.NODE_ENV === 'production' && !!process.env.VERCEL);
+
+  if (!scriptUrl) {
+    if (isProduction) {
+      // No destination at all: never report success.
+      log('not_configured');
+      after(() => sendDeliveryAlert({ leadId, formName, targetSheet, reason: 'not_configured', attempts: 0, pagePath }));
+      return NextResponse.json({ success: false, delivered: false, leadId, message: `We could not submit your enquiry. ${FALLBACK_CONTACT}` }, { status: 503 });
+    }
+    // Local development only: keep a JSON copy (data/leads is git-ignored).
     try {
       const leadsDir = path.join(process.cwd(), 'data/leads');
-      if (!fs.existsSync(leadsDir)) {
-        fs.mkdirSync(leadsDir, { recursive: true });
-      }
-
-      const leadPayload = {
-        timestamp,
-        formName,
-        fields,
-        url,
-      };
-
-      const filename = `lead_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.json`;
-      fs.writeFileSync(
-        path.join(leadsDir, filename),
-        JSON.stringify(leadPayload, null, 2),
-        'utf8'
-      );
-    } catch (writeError) {
-      console.warn('Skipping local lead backup (read-only filesystem?):', writeError);
+      fs.mkdirSync(leadsDir, { recursive: true });
+      fs.writeFileSync(path.join(leadsDir, `lead_${leadId}.json`), JSON.stringify({ leadId, timestamp, formName, targetSheet, payload }, null, 2), 'utf8');
+      log('saved_locally_dev');
+      return NextResponse.json({ success: true, delivered: null, leadId, message: 'Saved locally (development: GOOGLE_SCRIPT_URL is not set).' });
+    } catch {
+      log('dev_save_failed');
+      return NextResponse.json({ success: false, delivered: false, leadId, message: `We could not submit your enquiry. ${FALLBACK_CONTACT}` }, { status: 503 });
     }
+  }
 
-    // Google Sheets Integration (Forwarding)
-    const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
-    const { targetSheet, payload } = getMappedPayload(formName, fields, url, timestamp);
+  let outcome: { result: DeliveryResult; replayed: boolean };
+  try {
+    outcome = await deliverOnce(leadId, () => deliverToSheet(scriptUrl, { leadId, targetSheet, payload }));
+  } catch {
+    outcome = { result: { status: 'failed', attempts: 0, reason: 'internal_error' }, replayed: false };
+  }
+  const { result, replayed } = outcome;
+  log(result.status, ` attempts=${result.attempts}${result.reason ? ` reason=${result.reason}` : ''}${replayed ? ' replayed=1' : ''}`);
 
-    // Whether the Google Sheet confirmed it stored the lead. Reported back to
-    // the browser (additively; `success` and the visitor-facing behaviour are
-    // unchanged) so the GA4 `generate_lead` conversion only counts leads that
-    // actually reached the Sheet. null = no Sheet configured or form unmapped.
-    let delivered: boolean | null = null;
-
-    if (scriptUrl && targetSheet) {
-      delivered = false;
-      try {
-        console.log(`Forwarding lead to Google Sheets target tab: "${targetSheet}"...`);
-        const sheetsResponse = await fetch(scriptUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            targetSheet,
-            payload,
-          }),
-        });
-
-        if (!sheetsResponse.ok) {
-          console.error(`Google Sheets Web App returned status ${sheetsResponse.status}`);
-        } else {
-          const resJson = await sheetsResponse.json();
-          if (resJson.success) {
-            delivered = true;
-            console.log('Successfully saved lead to Google Sheet.');
-          } else {
-            console.error('Failed to save lead to Google Sheet:', resJson.error);
-          }
-        }
-      } catch (sheetError) {
-        console.error('Error forwarding lead to Google Sheets:', sheetError);
-      }
-    } else {
-      if (!scriptUrl) {
-        console.log('GOOGLE_SCRIPT_URL environment variable is not defined. Skipping Google Sheets sync.');
-      } else if (!targetSheet) {
-        console.warn(`Form "${formName}" could not be mapped to a target Google Sheet tab.`);
-      }
+  if (result.status === 'failed') {
+    if (!replayed) {
+      after(() => sendDeliveryAlert({ leadId, formName, targetSheet, reason: result.reason || 'unknown', attempts: result.attempts, pagePath }));
     }
-
-    return NextResponse.json({ success: true, delivered, message: 'Lead captured successfully!' });
-  } catch (error) {
-    console.error('Error handling lead submission:', error);
     return NextResponse.json(
-      { success: false, message: 'Internal server error occurred.' },
-      { status: 500 }
+      { success: false, delivered: false, leadId, message: `Sorry, we could not submit your enquiry. ${FALLBACK_CONTACT}` },
+      { status: 503 }
     );
   }
-}
 
+  return NextResponse.json({
+    success: true,
+    delivered: true,
+    duplicate: result.status === 'duplicate',
+    leadId,
+    message: 'Your submission was successful. Thank you!',
+  });
+}

@@ -49,6 +49,27 @@ function formParams(form: HTMLFormElement, fields?: Record<string, string>) {
 const startedForms = new WeakSet<HTMLFormElement>();
 // Forms with a submission in flight (guards double clicks / double Enter).
 const submittingForms = new WeakSet<HTMLFormElement>();
+// Idempotency: one lead ID per submission. If the visitor retries the SAME
+// answers after an error, the same ID is sent, so the server/Sheet can tell
+// it is the same lead rather than a new one. Changed answers get a new ID.
+const pendingLeadIds = new WeakMap<HTMLFormElement, { id: string; fingerprint: string }>();
+
+function newLeadId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
+function leadIdFor(form: HTMLFormElement, fields: Record<string, string>): string {
+  const fingerprint = JSON.stringify(Object.entries(fields).sort(([a], [b]) => a.localeCompare(b)));
+  const existing = pendingLeadIds.get(form);
+  if (existing && existing.fingerprint === fingerprint) return existing.id;
+  const id = newLeadId();
+  pendingLeadIds.set(form, { id, fingerprint });
+  return id;
+}
+
+const NETWORK_ERROR_MESSAGE =
+  'We could not reach our server, so your enquiry was not sent. Please check your connection and try again, or WhatsApp +91 7859033144 / call +91 8226888163.';
 
 export default function FormHandlerClient() {
   useEffect(() => {
@@ -107,9 +128,10 @@ export default function FormHandlerClient() {
       // form_submit: a submission attempt that passed browser validation.
       // Compare with generate_lead to see how many attempts fail.
       trackEvent('form_submit', formParams(form, data));
+      const leadId = leadIdFor(form, data);
 
       try {
-        const response = await fetch('/api/leads', {
+        const response = await fetch('/api/leads/', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -118,41 +140,46 @@ export default function FormHandlerClient() {
             formName: form.name || 'Generic Form',
             fields: data,
             url: window.location.href,
+            leadId,
           }),
         });
 
-        const result = await response.json();
+        let result: { success?: boolean; delivered?: boolean | null; message?: string } = {};
+        try {
+          result = await response.json();
+        } catch {
+          // Non-JSON reply (e.g. a platform error page): treat as not received.
+        }
 
-        if (response.ok && result.success) {
-          // Success state
+        const params = formParams(form, data);
+        if (response.ok && result.success === true) {
+          // The server confirmed the lead is stored (Google Sheet accepted it,
+          // or it was already stored under this lead ID).
           messageContainer.classList.add('elementor-message-success');
-          messageContainer.innerText = 'Your submission was successful. Thank you!';
+          messageContainer.innerText = result.message || 'Your submission was successful. Thank you!';
           messageContainer.style.display = 'block';
           form.reset();
+          pendingLeadIds.delete(form);
 
-          // GA4 recommended lead event (mark `generate_lead` as a key event in
-          // GA4 Admin → Events). Sent only once the server has confirmed the
-          // lead: `delivered` is false when the Google Sheet did not accept
-          // it, which is reported as a separate, non-conversion event so the
-          // failure is visible without inflating conversions.
-          const params = formParams(form, data);
-          if (result.delivered === false) {
-            trackEvent('lead_delivery_failed', params);
-          } else {
-            trackEvent('generate_lead', params);
-          }
+          // GA4 recommended lead event: mark `generate_lead` as a key event in
+          // GA4 Admin → Events. Only ever sent for a stored lead.
+          trackEvent('generate_lead', params);
 
           window.dispatchEvent(new CustomEvent('elementor-form-success', { detail: { form } }));
         } else {
-          // Failure state
+          // Not stored: show the server's honest message (it includes WhatsApp
+          // and phone). The answers stay in the form so the visitor can retry.
           messageContainer.classList.add('elementor-message-danger');
-          messageContainer.innerText = result.message || 'An error occurred. Please try again.';
+          messageContainer.innerText = result.message || NETWORK_ERROR_MESSAGE;
           messageContainer.style.display = 'block';
+          // Non-conversion diagnostic event when the server tried the Sheet
+          // and could not store the lead.
+          if (result.delivered === false) trackEvent('lead_delivery_failed', params);
         }
       } catch {
         // Error state
         messageContainer.classList.add('elementor-message-danger');
-        messageContainer.innerText = 'Server error. Please check your internet connection and try again.';
+        messageContainer.innerText = NETWORK_ERROR_MESSAGE;
         messageContainer.style.display = 'block';
       } finally {
         // Restore submit button state
