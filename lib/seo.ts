@@ -222,124 +222,123 @@ export function faqPageSchema(faqs: { question: string; answer: string }[]): str
   });
 }
 
-export function organizationSchema(): string {
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": ORG_ID,
-    name: SITE_NAME,
-    alternateName: "Elitestudy Abroad Pvt. Ltd.",
-    url: `${SITE_URL}/`,
-    logo: `${SITE_URL}/wp-content/uploads/2024/07/Atlas-Mentor-Pvt-Ltd.png`,
-    description:
-      "Atlas Mentor guides international students, with particular depth in Indian NEET/NMC requirements, through their MBBS study-abroad journey — university selection, admissions, visa assistance, and pre-departure support.",
-    email: "info@atlasmentor.com",
-    // Three lines are genuinely in active use (WhatsApp, office landline, and
-    // an admissions-specific number) — each gets its own ContactPoint instead
-    // of picking one and silently dropping the others. areaServed is
-    // "Worldwide" rather than "IN": these numbers (WhatsApp especially) are
-    // genuinely reachable by international students, and the business now
-    // serves students beyond India. Do not narrow this back to a single
-    // country without a real reason (e.g. a dedicated regional number).
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        telephone: "+91-7859033144",
-        contactType: "customer service",
-        areaServed: "Worldwide",
-        email: "info@atlasmentor.com",
-      },
-      {
-        "@type": "ContactPoint",
-        telephone: "+91-8226888163",
-        contactType: "customer service",
-        areaServed: "Worldwide",
-      },
-      {
-        "@type": "ContactPoint",
-        telephone: "+91-9220582597",
-        contactType: "sales",
-        areaServed: "Worldwide",
-      },
-    ],
-    sameAs: SOCIAL_PROFILES,
-  });
-}
+// --- Site-wide entity graph ---------------------------------------------
+// One JSON-LD block with an @graph of the three site-wide entities, each
+// declared exactly once:
+//   Organization  #organization  (Atlas Mentor, operated by Elitestudy Abroad Pvt. Ltd.)
+//   WebSite       #website       (publisher -> #organization)
+//   Person        #person        (Dr. Jitesh Kumar, worksFor -> #organization)
+// Previously the layout emitted two separate blocks that both claimed
+// "#organization" with different @types (Organization vs EducationalOrganization)
+// and different descriptions, which validators report as a conflicting entity.
+// Typed as plain Organization: Atlas Mentor is an admissions consultancy, not
+// an institution that teaches, so EducationalOrganization was not accurate,
+// and LocalBusiness needs a published street address the site does not show.
+// Page-level nodes (Article, CollegeOrUniversity, BreadcrumbList…) refer to
+// these by @id only.
+export const WEBSITE_ID = `${SITE_URL}/#website`;
 
-export function localBusinessSchema(): string {
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    // Same @id as organizationSchema(): one business, described by two nodes
-    // that search engines merge, rather than two separate organisations.
-    "@id": ORG_ID,
-    name: SITE_NAME,
-    url: `${SITE_URL}/`,
-    logo: `${SITE_URL}/wp-content/uploads/2024/07/Atlas-Mentor-Pvt-Ltd.png`,
-    description: "Educational consultancy based in Noida, India, guiding international medical aspirants through MBBS abroad admissions at NMC-approved universities, with particular depth in requirements for Indian students (NEET, NMC gazette compliance).",
-    telephone: "+91-7859033144",
-    email: "info@atlasmentor.com",
-    // Only what the site itself states. The previous streetAddress
-    // ("Noida / Delhi NCR"), postcode and city-centre coordinates were
-    // placeholders, not the office's real location. Add the full street
-    // address and accurate geo once it is published on the site (footer or
-    // Contact page) and matches the Google Business Profile exactly.
-    address: {
-      "@type": "PostalAddress",
-      "addressLocality": "Noida",
-      "addressRegion": "Uttar Pradesh",
-      "addressCountry": "IN"
+const ORGANIZATION_NODE = {
+  "@type": "Organization",
+  "@id": ORG_ID,
+  name: SITE_NAME,
+  // The operating company named in public/llms.txt and the site's legal pages.
+  legalName: "Elitestudy Abroad Pvt. Ltd.",
+  url: `${SITE_URL}/`,
+  logo: {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/wp-content/uploads/2024/07/Atlas-Mentor-Pvt-Ltd.png`,
+  },
+  description:
+    "Atlas Mentor is an MBBS-abroad admissions consultancy in Noida, India. It guides Indian students on country and university selection, NMC eligibility, applications, visas and pre-departure. Admission and visa decisions are made by universities and governments, not by Atlas Mentor.",
+  email: "info@atlasmentor.com",
+  // Only what the site itself publishes. Add streetAddress / postalCode once
+  // the office address is shown on the Contact page and matches the Google
+  // Business Profile exactly.
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Noida",
+    addressRegion: "Uttar Pradesh",
+    addressCountry: "IN",
+  },
+  // The three numbers published in the header and footer, each labelled the
+  // way the footer labels it (WhatsApp, Call, Admissions).
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      telephone: "+91-7859033144",
+      contactType: "customer service",
+      email: "info@atlasmentor.com",
+      availableLanguage: ["English", "Hindi"],
     },
-    sameAs: SOCIAL_PROFILES,
-    openingHours: "Mo-Sa 09:30-18:30",
-    priceRange: "$$",
-    // NOTE: no aggregateRating/review markup. Reviews a business publishes
-    // about itself on its own site are "self-serving" under Google's review
-    // snippet guidelines: never eligible for star rich results, and a
-    // structured-data manual-action risk. (The homepage used to mark up its
-    // 3 testimonials this way.) Only add ratings sourced from an independent
-    // review platform.
-  });
-}
+    {
+      "@type": "ContactPoint",
+      telephone: "+91-8226888163",
+      contactType: "customer service",
+    },
+    {
+      "@type": "ContactPoint",
+      telephone: "+91-9220582597",
+      contactType: "admissions",
+    },
+  ],
+  areaServed: { "@type": "Country", name: "India" },
+  founder: { "@id": PERSON_ID },
+  sameAs: SOCIAL_PROFILES,
+  // NOTE: no aggregateRating/review markup. Reviews a business publishes about
+  // itself are "self-serving" under Google's review snippet guidelines. Only
+  // add ratings sourced from an independent review platform.
+};
 
-export function personSchema(): string {
+const WEBSITE_NODE = {
+  "@type": "WebSite",
+  "@id": WEBSITE_ID,
+  url: `${SITE_URL}/`,
+  name: SITE_NAME,
+  inLanguage: "en-IN",
+  publisher: { "@id": ORG_ID },
+};
+
+const PERSON_NODE = {
+  "@type": "Person",
+  "@id": PERSON_ID,
+  name: "Dr. Jitesh Kumar",
+  jobTitle: "Founder & Senior Medical Education Consultant",
+  worksFor: { "@id": ORG_ID },
+  description:
+    "Founder of Atlas Mentor. Leads admissions counselling for Indian students applying for MBBS abroad and reviews the site's country and university guides.",
+  url: `${SITE_URL}/dr-jitesh-kumar/`,
+  // TODO (client): add independently verifiable external profiles (LinkedIn,
+  // a medical-council registration listing) once confirmed. Do not add a
+  // guessed URL. An on-site bio alone carries little weight on its own.
+};
+
+export function siteGraphSchema(): string {
   return JSON.stringify({
     "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": PERSON_ID,
-    name: "Dr. Jitesh Kumar",
-    jobTitle: "Founder & Senior Medical Education Consultant",
-    worksFor: { "@id": ORG_ID },
-    description: "Medical Doctor and Lead Educational Counselor guiding Indian students for MBBS study abroad admissions in NMC gazette compliant universities.",
-    url: `${SITE_URL}/dr-jitesh-kumar/`,
-    // /dr-jitesh-kumar/ is a real, on-site bio page (see data/pages/dr-jitesh-kumar.json)
-    // and legitimately belongs here. Still TODO: add a real, independently
-    // verifiable *external* profile (LinkedIn, a registered medical/education
-    // council listing, etc.) once one exists — an on-site bio alone still
-    // carries less trust weight with search/AI systems than third-party
-    // corroboration. Do not fill this with a guessed or unverified URL.
-    sameAs: [`${SITE_URL}/dr-jitesh-kumar/`]
+    "@graph": [ORGANIZATION_NODE, WEBSITE_NODE, PERSON_NODE],
   });
 }
 
 export function courseSchema(opts: { universityName: string; country: string; url: string }): string {
+  // Describes the MBBS programme the page is about. Deliberately makes no
+  // NMC-compliance or duration claim: those differ by university and intake,
+  // and the visible page text (not the markup) is where they are explained
+  // and kept up to date.
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Course",
-    name: `Bachelor of Medicine and Bachelor of Surgery (MBBS / MD) at ${opts.universityName}`,
-    description: `6-Year English medium MBBS program at ${opts.universityName}, ${opts.country}. Fully compliant with NMC 2021 Gazette rules for Indian medical students.`,
+    name: `MBBS (MD) programme at ${opts.universityName}`,
+    description: `English-medium MBBS (MD) programme for international students at ${opts.universityName}, ${opts.country}: fees, eligibility and admission steps for Indian students.`,
+    url: opts.url,
+    inLanguage: "en",
     provider: {
       "@type": "CollegeOrUniversity",
       name: opts.universityName,
-      sameAs: opts.url
+      address: { "@type": "PostalAddress", addressCountry: opts.country },
     },
-    educationalCredentialAwarded: "MD / MBBS Degree",
-    hasCourseInstance: {
-      "@type": "CourseInstance",
-      "courseMode": "Full-time Onsite",
-      "duration": "P6Y",
-      "inLanguage": "en"
-    }
+    educationalCredentialAwarded: "MD / MBBS degree",
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Onsite" },
   });
 }
 
@@ -384,12 +383,8 @@ export function articleSchema(opts: { headline: string; url: string; datePublish
       jobTitle: CONTENT_REVIEWER.jobTitle,
       url: CONTENT_REVIEWER.bioUrl,
     },
-    publisher: {
-      "@type": "Organization",
-      "@id": ORG_ID,
-      name: SITE_NAME,
-      url: `${SITE_URL}/`,
-    },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": WEBSITE_ID },
   });
 }
 

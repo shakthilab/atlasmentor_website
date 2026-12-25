@@ -15,7 +15,7 @@ import FormHandlerClient from "@/components/FormHandlerClient";
 import EnquiryClickTracking from "@/components/EnquiryClickTracking";
 import ElementorInteractions from "@/components/ElementorInteractions";
 import HeroTransition from "@/components/HeroTransition";
-import { organizationSchema, localBusinessSchema, personSchema, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, DEFAULT_ROBOTS } from "@/lib/seo";
+import { siteGraphSchema, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, DEFAULT_ROBOTS } from "@/lib/seo";
 
 const SITE_DESCRIPTION = "Guiding students through their MBBS study abroad journey";
 
@@ -23,38 +23,6 @@ const SITE_DESCRIPTION = "Guiding students through their MBBS study abroad journ
 // so it can carry a 1-year immutable Cache-Control header (next.config.ts) —
 // look up the current hash instead of hardcoding it.
 function getCombinedGlobalCssHref(): string {
-  try {
-    const baseUserUploaded = "C:\\Users\\HP\\.gemini\\antigravity-ide\\brain\\ae308e8e-7c3e-44df-b4c4-6284fa4d0c49\\.user_uploaded";
-    const uploadDir = path.join(process.cwd(), 'public', 'wp-content', 'uploads', '2025', '02');
-
-    const filesMap: [string, string[]][] = [
-      ['media_1787816098030.jpg', ['Navoi-State-Medical-University.jpg', 'Navoi-State-University.jpg', 'Navoi-Davlat-Universiteti.jpg']],
-      ['media_1787816098052.jpg', ['Navoi-State-Medical-University-1.jpg', 'Navoi-State-University-Banner.jpg']],
-      ['media_1787816098038.jpg', ['Facilities-At-Navoi-State-Medical-University.jpg', 'Facilities-At-Navoi-State-University.jpg', 'Facilities-At-Navoi-Davlat-Universiteti.jpg']],
-      ['media_1787816098145.jpg', ['Student-Life-At-Navoi-State-Medical-University.jpg', 'Eligibility-Criteria-For-Navoi-State-Medical-University.jpg', 'Student-Life-At-Navoi-Davlat-Universiteti.jpg']],
-      ['media_1787816098136.jpg', ['FAQs-on-Navoi-State-Medical-University.jpg', 'FAQs-on-Navoi-State-University.jpg', 'FAQs-on-Navoi-Davlat-Universiteti.jpg']],
-      ['media_1787815856948.png', ['Zarmed-Universiteti.jpg', 'Zarmed-University.jpg']],
-      ['media_1787815836472.jpg', ['Student-Life-At-Zarmed-Universiteti.jpg', 'Eligibility-Criteria-For-Zarmed-University.jpg']],
-      ['media_1787815836494.jpg', ['Zarmed-University-1.jpg', 'Zarmed-University-Banner.jpg']],
-      ['media_1787815836550.jpg', ['Facilities-At-Zarmed-Universiteti.jpg', 'Facilities-At-Zarmed-University.jpg']],
-      ['media_1787815836566.jpg', ['FAQs-on-Zarmed-Universiteti.jpg', 'FAQs-on-Zarmed-University.jpg']],
-      ['media_1787816048231.jpg', ['Namangan-State-University.jpg', 'Namangan-State-Medical-University.jpg', 'Namangan-Davlat-Universiteti.jpg']],
-      ['media_1787816048338.png', ['Namangan-State-Medical-University-1.jpg', 'Namangan-State-University-Banner.jpg', 'Namangan-State-Medical-University-Banner.jpg']],
-      ['media_1787816048369.jpg', ['Facilities-At-Namangan-State-Medical-University.jpg', 'Facilities-At-Namangan-State-University.jpg', 'Facilities-At-Namangan-Davlat-Universiteti.jpg']],
-      ['media_1787816048381.jpg', ['Student-Life-At-Namangan-State-Medical-University.jpg', 'Eligibility-Criteria-For-Namangan-State-Medical-University.jpg', 'Student-Life-At-Namangan-Davlat-Universiteti.jpg']],
-      ['media_1787816048435.jpg', ['FAQs-on-Namangan-State-Medical-University.jpg', 'FAQs-on-Namangan-State-University.jpg', 'FAQs-on-Namangan-Davlat-Universiteti.jpg']]
-    ];
-
-    for (const [srcName, destList] of filesMap) {
-      const srcPath = path.join(baseUserUploaded, srcName);
-      if (fs.existsSync(srcPath)) {
-        for (const dest of destList) {
-          fs.copyFileSync(srcPath, path.join(uploadDir, dest));
-        }
-      }
-    }
-  } catch (e) {}
-
   const dir = path.join(process.cwd(), "public/wp-content");
   const [file] = fs.readdirSync(dir).filter((name) => /^combined-global-[a-f0-9]+\.css$/.test(name));
   return `/wp-content/${file}`;
@@ -118,17 +86,11 @@ export default function RootLayout({
             __html: `(function(d){var h=d.documentElement;h.classList.add('js');setTimeout(function(){if(!h.classList.contains('js-ready'))h.classList.remove('js')},4000)})(document);`,
           }}
         />
+        {/* Site-wide entities (Organization, WebSite, Person) as one @graph,
+            each declared once. See siteGraphSchema() in lib/seo.ts. */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: organizationSchema() }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: localBusinessSchema() }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: personSchema() }}
+          dangerouslySetInnerHTML={{ __html: siteGraphSchema() }}
         />
         {/* Bundles the ~45 legacy WordPress/Elementor stylesheets (still listed as
             GLOBAL_STYLES in app/page.tsx, app/[slug]/page.tsx, etc. for the per-page
@@ -215,10 +177,16 @@ export default function RootLayout({
         <Analytics />
         <SpeedInsights />
         <ClarityAnalytics />
+        {/* The only GA4 install: gtag.js via @next/third-parties. The GTM
+            container (NEXT_PUBLIC_GTM_ID) holds no GA4 tag, so page views are
+            not double-counted. Client-side route changes are counted by GA4
+            enhanced measurement ("page changes based on browser history
+            events"), so no manual page_view is sent here. Rendered inside
+            <body>; it previously sat after </body>, which is invalid HTML. */}
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
+        )}
       </body>
-      {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
-      )}
     </html>
   );
 }

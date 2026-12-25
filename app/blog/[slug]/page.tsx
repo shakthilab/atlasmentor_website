@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getAllGuides, getGuide } from "@/lib/guides";
@@ -5,6 +6,7 @@ import {
   SITE_URL,
   SITE_NAME,
   ORG_ID,
+  WEBSITE_ID,
   PERSON_ID,
   CONTENT_REVIEWER,
   faqPageSchema,
@@ -79,7 +81,8 @@ export default async function GuidePage({ params }: PageProps) {
     dateModified: guide.dateModified,
     author,
     reviewedBy: author,
-    publisher: { "@type": "Organization", "@id": ORG_ID, name: SITE_NAME, url: `${SITE_URL}/` },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": WEBSITE_ID },
   });
   const faqSchema = faqPageSchema(guide.faqs);
   const others = getAllGuides().filter((g) => g.slug !== slug);
@@ -137,7 +140,7 @@ export default async function GuidePage({ params }: PageProps) {
         <div className="am-guide-cta">
           <h2>Talk to an Atlas Mentor counsellor</h2>
           <p>Free one-to-one guidance on country, university, budget and NMC eligibility.</p>
-          <a href="/contact-us/">Book a free counselling call</a>
+          <Link href="/contact-us/">Book a free counselling call</Link>
         </div>
       </article>
     </main>
