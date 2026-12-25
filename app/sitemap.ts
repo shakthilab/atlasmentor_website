@@ -3,6 +3,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
+import { getAllGuides } from '@/lib/guides';
 
 interface ScrapedPageData {
   canonical?: string;
@@ -106,6 +107,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
           priority: 0.9
         });
       }
+    }
+  }
+
+  // Guides (/blog/): the index plus one entry per data/guides file. Their
+  // own dateModified field is the content date, so use it for lastmod.
+  const guides = getAllGuides();
+  if (guides.length > 0) {
+    entries.push({ url: `${SITE_URL}/blog/`, changeFrequency: 'weekly', priority: 0.8 });
+    for (const g of guides) {
+      entries.push({
+        url: `${SITE_URL}/blog/${g.slug}/`,
+        lastModified: new Date(g.dateModified),
+        changeFrequency: 'monthly',
+        priority: 0.8,
+      });
     }
   }
 

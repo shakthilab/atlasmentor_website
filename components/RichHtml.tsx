@@ -170,6 +170,21 @@ export default function RichHtml({ html }: { html: string }) {
         }
       }
 
+      // Fee tables (6 year columns) are wider than a phone screen and made 30
+      // university pages scroll sideways at 390px. Wrap every table in its
+      // own horizontal scroller so only the table scrolls, never the page.
+      if (domNode.name === "table") {
+        return (
+          <div className="am-table-scroll">
+            {React.createElement(
+              "table",
+              attributesToProps(domNode.attribs, "table"),
+              domToReact(domNode.children as DOMNode[], options)
+            )}
+          </div>
+        );
+      }
+
       if (domNode.name !== "img" && hasDirectScriptChild(domNode)) {
         const props = attributesToProps(domNode.attribs, domNode.name);
         return React.createElement(domNode.name, {

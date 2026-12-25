@@ -282,3 +282,42 @@ html:not(.js) .elementor-invisible {
 
 
 
+
+/* Horizontal scroller for wide content tables (see RichHtml): the table
+   scrolls inside its box on small screens instead of widening the page. */
+.am-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Guides (/blog/ and /blog/<slug>/) — same visual language as the
+   hand-written /mbbs-abroad/ guide. */
+.am-guide { max-width: 900px; margin: 0 auto; padding: 20px 20px 80px; font-family: Roboto, sans-serif; color: #3d3d3d; line-height: 1.7; }
+.am-guide h1 { font-family: Montserrat, sans-serif; font-size: 2.1rem; line-height: 1.25; color: #1f2937; margin: 10px 0 12px; }
+.am-guide h2 { font-family: Montserrat, sans-serif; font-size: 1.4rem; color: #1f2937; margin: 44px 0 14px; border-left: 4px solid #DE8017; padding-left: 14px; }
+.am-guide h3 { font-size: 1.05rem; color: #1f2937; margin: 22px 0 6px; }
+.am-guide p, .am-guide li { font-size: 1rem; }
+.am-guide p { margin: 0 0 14px; }
+.am-guide ul, .am-guide ol { margin: 0 0 16px 22px; }
+.am-guide a { color: #c46c0f; }
+.am-guide table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 0.95rem; }
+.am-guide th { text-align: left; border-bottom: 2px solid #DE8017; padding: 8px; }
+.am-guide td { border-bottom: 1px solid #e5e0d8; padding: 8px; vertical-align: top; }
+.am-guide-byline { font-size: 0.9rem; color: #666; }
+.am-guide-lede { font-size: 1.1rem; color: #555; }
+.am-guide-note { background: #fdf3e7; border: 1px solid #f2d9b8; border-radius: 6px; padding: 14px 18px; font-size: 0.95rem; color: #6b4a1e; margin: 0 0 16px; }
+.am-guide-faq { padding: 14px 0; border-bottom: 1px solid #e5e0d8; }
+.am-guide-faq:last-child { border-bottom: none; }
+.am-guide-faq h3 { margin-top: 0; }
+.am-guide-links { list-style: disc; }
+.am-guide-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 24px; }
+.am-guide-card { display: block; border: 1px solid #e5e0d8; border-radius: 8px; padding: 18px 20px; background: #fff; text-decoration: none; color: inherit; }
+.am-guide-card:hover { border-color: #DE8017; }
+.am-guide-card h2 { border: 0; padding: 0; margin: 0 0 8px; font-size: 1.1rem; }
+.am-guide-card p { font-size: 0.92rem; color: #555; }
+.am-guide-card span { color: #c46c0f; font-weight: 600; font-size: 0.9rem; }
+.am-guide-cta { margin-top: 48px; background: #1f2937; color: #fff; border-radius: 10px; padding: 32px; text-align: center; }
+.am-guide-cta h2 { color: #fff; border: 0; padding: 0; margin: 0 0 8px; }
+.am-guide-cta a { display: inline-block; margin-top: 8px; background: #DE8017; color: #fff; padding: 10px 22px; border-radius: 6px; font-weight: 600; text-decoration: none; }
+@media (max-width: 600px) { .am-guide h1 { font-size: 1.6rem; } }

@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { parseUniversityTitle } from "@/lib/seo";
+import { COUNTRY_SLUGS, parseUniversityTitle } from "@/lib/seo";
 
 interface UniversityEntry {
   slug: string;
@@ -41,32 +41,55 @@ export default function UniversityLinks({
   heading?: string;
 }) {
   const items = getAllUniversities().filter((u) => u.country === country && u.slug !== excludeSlug);
-  if (items.length === 0) return null;
+  const countrySlug = COUNTRY_SLUGS[country];
+  const showGuideLinks = Boolean(excludeSlug && countrySlug);
+  if (items.length === 0 && !showGuideLinks) return null;
 
   return (
     <nav
       aria-label={heading || `MBBS universities in ${country}`}
       style={{ maxWidth: 1140, margin: "40px auto", padding: "0 20px", fontFamily: "Roboto, sans-serif" }}
     >
-      <h2 style={{ fontSize: 24, marginBottom: 16 }}>{heading || `More MBBS Universities in ${country}`}</h2>
-      <ul
-        style={{
-          listStyle: "none",
-          padding: 0,
-          margin: 0,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-          gap: "10px 24px",
-        }}
-      >
-        {items.map((u) => (
-          <li key={u.slug}>
-            <a href={`/${u.slug}/`} style={{ color: "#DE8017", fontWeight: 600, textDecoration: "none" }}>
-              {u.name}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {items.length > 0 && (
+        <>
+          <h2 style={{ fontSize: 24, marginBottom: 16 }}>{heading || `More MBBS Universities in ${country}`}</h2>
+          <ul
+            style={{
+              listStyle: "none",
+              padding: 0,
+              margin: 0,
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+              gap: "10px 24px",
+            }}
+          >
+            {items.map((u) => (
+              <li key={u.slug}>
+                <a href={`/${u.slug}/`} style={{ color: "#DE8017", fontWeight: 600, textDecoration: "none" }}>
+                  {u.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {showGuideLinks && (
+        // University pages otherwise reach their country guide only through a
+        // "# Russia" tag button. A descriptive in-text link tells search
+        // engines which page answers "MBBS in <country>" (the guide) and which
+        // lists the universities (the hub), so the two stop competing.
+        <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.6 }}>
+          New to studying medicine in {country}? Read our complete guide to{" "}
+          <a href={`/study-mbbs-in-${countrySlug}-for-indian-students/`} style={{ color: "#DE8017", fontWeight: 600 }}>
+            MBBS in {country} for Indian students
+          </a>{" "}
+          or see the{" "}
+          <a href={`/mbbs-university/${countrySlug}/`} style={{ color: "#DE8017", fontWeight: 600 }}>
+            full list of MBBS universities in {country}
+          </a>
+          .
+        </p>
+      )}
     </nav>
   );
 }

@@ -6,6 +6,14 @@ export const SITE_NAME = "Atlas Mentor";
 // Person nodes describe one entity each instead of several unlinked duplicates.
 export const ORG_ID = "https://atlasmentor.com/#organization";
 export const PERSON_ID = "https://atlasmentor.com/dr-jitesh-kumar/#person";
+// Atlas Mentor's own official profiles (schema.org sameAs). Search engines and
+// AI assistants use these to tie the site to one known business. List only
+// profiles the business controls; add the Google Business Profile, Facebook
+// and LinkedIn page URLs here once confirmed by the client.
+export const SOCIAL_PROFILES = [
+  "https://www.instagram.com/atlasmentors/",
+  "https://www.youtube.com/@Atlasmentor",
+];
 export const DEFAULT_OG_IMAGE = "/wp-content/uploads/2024/07/MBBS-Dream-With-Atlas-Mentor.jpg";
 
 interface ScrapedPageData {
@@ -254,10 +262,7 @@ export function organizationSchema(): string {
         areaServed: "Worldwide",
       },
     ],
-    sameAs: [
-      "https://www.instagram.com/atlasmentors/",
-      "https://www.youtube.com/@Atlasmentor",
-    ],
+    sameAs: SOCIAL_PROFILES,
   });
 }
 
@@ -285,6 +290,7 @@ export function localBusinessSchema(): string {
       "addressRegion": "Uttar Pradesh",
       "addressCountry": "IN"
     },
+    sameAs: SOCIAL_PROFILES,
     openingHours: "Mo-Sa 09:30-18:30",
     priceRange: "$$",
     // NOTE: no aggregateRating/review markup. Reviews a business publishes

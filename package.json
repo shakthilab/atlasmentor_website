@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=\"--max-old-space-size=2048\" next dev",
     "dev:network": "cross-env NODE_OPTIONS=\"--max-old-space-size=2048\" next dev -H 0.0.0.0",
-    "prebuild": "node scripts/build_image_dimensions.mjs",
+    "prebuild": "node scripts/build_image_dimensions.mjs && node scripts/build_llms_txt.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "audit:content": "node scripts/content_audit.mjs",
     "clean": "rm -rf .next out",
     "indexnow:submit": "node scripts/submit-indexnow.mjs",
     "indexnow:notify-changed": "node scripts/indexnow-notify-changed.mjs"
