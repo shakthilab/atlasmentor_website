@@ -21,16 +21,53 @@ function describeLead(formName: string, fields: Record<string, string>) {
       countryInterest = fields['form_fields[field_e023343]'];
     }
   }
-  return { formVariant, countryInterest: countryInterest || undefined };
+  // Defensive allow-list: the field is a fixed <select> ("MBBS In Georgia"…),
+  // so anything else is dropped rather than risk sending free text to GA4.
+  const safeCountry = countryInterest && /^MBBS In [A-Za-z ]{2,30}$/.test(countryInterest) ? countryInterest : undefined;
+  return { formVariant, countryInterest: safeCountry };
 }
+
+// Non-personal description of where a form sits, for GA4 segmentation.
+function formLocation(form: HTMLFormElement): string {
+  if (form.closest('[role="dialog"], .elementor-popup-modal, .dialog-widget')) return 'popup';
+  if (form.closest('footer, #colophon, .site-footer, .elementor-location-footer')) return 'footer';
+  return 'content';
+}
+
+function formParams(form: HTMLFormElement, fields?: Record<string, string>) {
+  const formName = form.name || 'Generic Form';
+  const { formVariant, countryInterest } = describeLead(formName, fields || {});
+  return {
+    form_name: formName,
+    form_variant: formVariant,
+    form_location: formLocation(form),
+    country_interest: countryInterest,
+  };
+}
+
+// Forms that have already sent form_start on this page view.
+const startedForms = new WeakSet<HTMLFormElement>();
+// Forms with a submission in flight (guards double clicks / double Enter).
+const submittingForms = new WeakSet<HTMLFormElement>();
 
 export default function FormHandlerClient() {
   useEffect(() => {
+    // form_start: first interaction with an enquiry form on this page view.
+    const handleFocusIn = (e: FocusEvent) => {
+      const form = (e.target as Element | null)?.closest?.('form.elementor-form') as HTMLFormElement | null;
+      if (!form || startedForms.has(form)) return;
+      startedForms.add(form);
+      const { form_name, form_location } = formParams(form);
+      trackEvent('form_start', { form_name, form_location });
+    };
+
     const handleFormSubmit = async (e: SubmitEvent) => {
       const form = e.target as HTMLFormElement;
       if (!form.classList.contains('elementor-form')) return;
 
       e.preventDefault();
+      if (submittingForms.has(form)) return;
+      submittingForms.add(form);
 
       // Find or create the message container inside the form
       let messageContainer = form.querySelector('.elementor-message') as HTMLElement;
@@ -67,6 +104,10 @@ export default function FormHandlerClient() {
         data[key] = value.toString();
       });
 
+      // form_submit: a submission attempt that passed browser validation.
+      // Compare with generate_lead to see how many attempts fail.
+      trackEvent('form_submit', formParams(form, data));
+
       try {
         const response = await fetch('/api/leads', {
           method: 'POST',
@@ -89,15 +130,17 @@ export default function FormHandlerClient() {
           messageContainer.style.display = 'block';
           form.reset();
 
-          // GA4 recommended lead event — mark `generate_lead` as a key event
-          // in GA4 Admin → Events so it counts as a conversion.
-          const formName = form.name || 'Generic Form';
-          const { formVariant, countryInterest } = describeLead(formName, data);
-          trackEvent('generate_lead', {
-            form_name: formName,
-            form_variant: formVariant,
-            country_interest: countryInterest,
-          });
+          // GA4 recommended lead event (mark `generate_lead` as a key event in
+          // GA4 Admin → Events). Sent only once the server has confirmed the
+          // lead: `delivered` is false when the Google Sheet did not accept
+          // it, which is reported as a separate, non-conversion event so the
+          // failure is visible without inflating conversions.
+          const params = formParams(form, data);
+          if (result.delivered === false) {
+            trackEvent('lead_delivery_failed', params);
+          } else {
+            trackEvent('generate_lead', params);
+          }
 
           window.dispatchEvent(new CustomEvent('elementor-form-success', { detail: { form } }));
         } else {
@@ -122,11 +165,14 @@ export default function FormHandlerClient() {
           }
           submitButton.disabled = false;
         }
+        submittingForms.delete(form);
       }
     };
 
+    document.addEventListener('focusin', handleFocusIn);
     document.addEventListener('submit', handleFormSubmit);
     return () => {
+      document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('submit', handleFormSubmit);
     };
   }, []);

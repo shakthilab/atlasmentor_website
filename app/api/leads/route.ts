@@ -103,7 +103,14 @@ export async function POST(request: Request) {
     const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
     const { targetSheet, payload } = getMappedPayload(formName, fields, url, timestamp);
 
+    // Whether the Google Sheet confirmed it stored the lead. Reported back to
+    // the browser (additively; `success` and the visitor-facing behaviour are
+    // unchanged) so the GA4 `generate_lead` conversion only counts leads that
+    // actually reached the Sheet. null = no Sheet configured or form unmapped.
+    let delivered: boolean | null = null;
+
     if (scriptUrl && targetSheet) {
+      delivered = false;
       try {
         console.log(`Forwarding lead to Google Sheets target tab: "${targetSheet}"...`);
         const sheetsResponse = await fetch(scriptUrl, {
@@ -122,6 +129,7 @@ export async function POST(request: Request) {
         } else {
           const resJson = await sheetsResponse.json();
           if (resJson.success) {
+            delivered = true;
             console.log('Successfully saved lead to Google Sheet.');
           } else {
             console.error('Failed to save lead to Google Sheet:', resJson.error);
@@ -138,7 +146,7 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, message: 'Lead captured successfully!' });
+    return NextResponse.json({ success: true, delivered, message: 'Lead captured successfully!' });
   } catch (error) {
     console.error('Error handling lead submission:', error);
     return NextResponse.json(
