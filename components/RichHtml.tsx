@@ -142,7 +142,11 @@ function collapseWhitespace(html: string): string {
 // First Contentful Paint/Largest Contentful Paint behind JS execution on
 // every single page. FAQ accordions are converted to native
 // <details>/<summary> (see renderFaqCard), so they need no click handler.
-export default function RichHtml({ html }: { html: string }) {
+// prioritizeFirstImage: the first <img> is treated as above-the-fold
+// (priority, preloaded at high fetch priority). Pass false for markup that is
+// never above the fold (the footer), otherwise its logo competes with the real
+// LCP resource for bandwidth on every page.
+export default function RichHtml({ html, prioritizeFirstImage = true }: { html: string; prioritizeFirstImage?: boolean }) {
   let imgIndex = 0;
 
   const options: HTMLReactParserOptions = {
@@ -222,7 +226,7 @@ export default function RichHtml({ html }: { html: string }) {
       // rather than risk a layout-breaking Image with the wrong dimensions.
       if (!src || !width || !height) return undefined;
 
-      const isFirst = imgIndex === 0;
+      const isFirst = prioritizeFirstImage && imgIndex === 0;
       imgIndex++;
 
       return (
