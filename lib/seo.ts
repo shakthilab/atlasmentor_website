@@ -352,6 +352,11 @@ export const CONTENT_REVIEWER = {
   name: "Dr. Jitesh Kumar",
   jobTitle: "Founder & Senior Medical Education Consultant",
   bioUrl: `${SITE_URL}/dr-jitesh-kumar/`,
+  // Same photo the site already uses for him; shown in the guide author card.
+  image: "/wp-content/uploads/2024/07/Jitesh-Kumar-Advisor.png",
+  // Condensed from the on-site profile (data/pages/dr-jitesh-kumar.json).
+  // Keep it to what that page says.
+  bio: "Dr. Jitesh Kumar founded Atlas Mentor to guide Indian students through MBBS admissions abroad, with a focus on the NMC rules that decide whether a foreign degree is valid in India. He leads the counselling team that reviews and signs off on the country, university and fee guides published on this site.",
 };
 
 // Last time the guide/university content itself was substantively reviewed,

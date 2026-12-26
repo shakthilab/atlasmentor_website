@@ -94,6 +94,18 @@ html:not(.js) .elementor-invisible {
   }
 }
 
+/* Tablet (768–1024px): in the header's top contact bar, the social-icons
+   column (289aefd) keeps Elementor's 75% width with flex-shrink 0 next to
+   the contact column, so it ran ~575px past the viewport and every page
+   scrolled sideways. Clip the empty overhang on the bar itself; the icons
+   stay where they were, and the bar holds no dropdown menus. !important
+   because other Elementor rules force overflow:visible on header nodes. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .elementor-61 .elementor-element.elementor-element-e3a68eb {
+    overflow-x: clip !important;
+  }
+}
+
 /* Premium staggered bottom-to-up fade animations for the hero section */
 @keyframes slideUpFade {
   from {
