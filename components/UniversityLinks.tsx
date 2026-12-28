@@ -45,14 +45,24 @@ export default function UniversityLinks({
   const showGuideLinks = Boolean(excludeSlug && countrySlug);
   if (items.length === 0 && !showGuideLinks) return null;
 
+  const headingText = heading || `Similar Medical Universities in ${country}`;
+
+  // A content section, not <nav>: these are editorial "compare with" links
+  // for the reader, part of the page's main content, not site navigation.
   return (
-    <nav
-      aria-label={heading || `MBBS universities in ${country}`}
+    <section
+      aria-label={headingText}
       style={{ maxWidth: 1140, margin: "40px auto", padding: "0 20px", fontFamily: "Roboto, sans-serif" }}
     >
       {items.length > 0 && (
         <>
-          <h2 style={{ fontSize: 24, marginBottom: 16 }}>{heading || `More MBBS Universities in ${country}`}</h2>
+          <h2 style={{ fontSize: 24, marginBottom: 12 }}>{headingText}</h2>
+          {excludeSlug && (
+            <p style={{ margin: "0 0 16px", fontSize: 16, lineHeight: 1.6 }}>
+              Comparing options in {country}? Each of these pages covers fees, eligibility and the
+              admission process, so you can weigh them side by side.
+            </p>
+          )}
           <ul
             style={{
               listStyle: "none",
@@ -90,6 +100,6 @@ export default function UniversityLinks({
           .
         </p>
       )}
-    </nav>
+    </section>
   );
 }
