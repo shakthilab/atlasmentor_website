@@ -45,5 +45,44 @@
       "label": "Talk to a counsellor",
       "href": "/contact-us/"
     }
-  ]
+  ],
+  "category": "NMC rules",
+  "image": {
+    "src": "/wp-content/uploads/2024/07/Doctor-Team.jpg",
+    "width": 1280,
+    "height": 860,
+    "alt": "A smiling young doctor in a white coat with a stethoscope, arms folded, with three colleagues behind him in a hospital corridor"
+  },
+  "keyTakeaways": [
+    "The NMC does not publish a list of approved foreign universities. Your course has to meet every condition in the FMGL Regulations 2021.",
+    "Study for at least 54 months, in English, and do a 12-month internship at the same foreign university.",
+    "Qualify NEET UG before you start the course abroad.",
+    "After you return, pass the FMGE (to be replaced by NExT), complete a 12-month internship in India, then register to practise."
+  ],
+  "stats": {
+    "afterSection": 1,
+    "title": "The FMGL rules in four numbers",
+    "items": [
+      {
+        "value": "54 months",
+        "label": "Minimum length of medical study abroad"
+      },
+      {
+        "value": "12 months",
+        "label": "Internship at the same foreign university"
+      },
+      {
+        "value": "10 years",
+        "label": "Time limit to finish the course after joining"
+      },
+      {
+        "value": "12 months",
+        "label": "Supervised internship in India after the screening exam"
+      }
+    ]
+  },
+  "pullQuote": {
+    "afterSection": 4,
+    "text": "The NMC approves courses that meet its rules, not universities by name."
+  }
 }

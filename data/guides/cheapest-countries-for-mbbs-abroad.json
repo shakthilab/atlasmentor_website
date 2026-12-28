@@ -41,5 +41,49 @@
       "label": "Talk to a counsellor",
       "href": "/contact-us/"
     }
-  ]
+  ],
+  "category": "Fees & costs",
+  "image": {
+    "src": "/wp-content/uploads/2025/01/Samarkand-State-Medical-Institute.webp",
+    "width": 2400,
+    "height": 1254,
+    "alt": "Aerial view of a large neoclassical university building with white columns and a green roof, set around a landscaped courtyard",
+    "caption": "Samarkand State Medical Institute, Uzbekistan."
+  },
+  "keyTakeaways": [
+    "Kyrgyzstan and Russia have the lowest tuition, with some universities charging under $3,000 a year. Uzbekistan and Kazakhstan are close behind.",
+    "Tuition is only part of the cost: budget for hostel, food, one-time costs such as visa and insurance, and FMGE/NExT preparation.",
+    "Rule of thumb: total cost ≈ 6 × annual tuition + 6 × annual hostel and living + one-time costs.",
+    "A low fee is only good value if the course meets the NMC rules."
+  ],
+  "stats": {
+    "afterSection": 1,
+    "title": "Costs at a glance",
+    "items": [
+      {
+        "value": "$2,900",
+        "label": "Lowest annual tuition in our table (Kyrgyzstan and Russia)"
+      },
+      {
+        "value": "$100–$250",
+        "label": "Typical monthly food and living cost in Central Asia"
+      },
+      {
+        "value": "≈ ₹16.5 lakh",
+        "label": "Six years of tuition at $3,000 a year (at about ₹92 per dollar, December 2026)"
+      }
+    ]
+  },
+  "pullQuote": {
+    "afterSection": 2,
+    "text": "A low fee is only good value if the course meets the NMC rules and prepares you for the licensing exam."
+  },
+  "figure": {
+    "afterSection": 2,
+    "src": "/wp-content/uploads/2024/07/Kazakh-National-Medical-University.jpg",
+    "width": 1600,
+    "height": 1065,
+    "alt": "Front of a pink and white neoclassical university building with gold column capitals and a circular emblem in the forecourt",
+    "caption": "Kazakh National Medical University, Almaty. Kazakhstan’s state medical universities combine low fees with a long track record."
+  }
 }
