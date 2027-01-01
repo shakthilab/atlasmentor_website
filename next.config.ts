@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { CRM_API_URL } from "./lib/crm-api";
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
@@ -55,7 +56,7 @@ const nextConfig: NextConfig = {
       "default-src 'self'",
       // Razorpay's payment-button script is embedded on the homepage; GTM,
       // Clarity, Ahrefs and the Meta Pixel are the analytics/tag scripts.
-      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://checkout.razorpay.com https://*.razorpay.com",
+      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://checkout.razorpay.com https://*.razorpay.com https://challenges.cloudflare.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
@@ -65,9 +66,10 @@ const nextConfig: NextConfig = {
       // uses *.g.doubleclick.net and the regional Google domain (.co.in for
       // Indian visitors). Missing these silently dropped every GA4 hit from
       // 28 Sep 2026 until this fix. See Google's GA4 CSP guidance.
-      "connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.co.in https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://www.facebook.com https://*.razorpay.com",
-      // YouTube testimonial videos (homepage) and Razorpay's checkout frame.
-      "frame-src https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com",
+      `connect-src 'self' ${CRM_API_URL} https://*.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com https://*.google.com https://*.google.co.in https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://www.facebook.com https://*.razorpay.com`,
+      // YouTube testimonial videos (homepage), Razorpay's checkout frame and
+      // the popup form's Turnstile captcha.
+      "frame-src https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com",
       "media-src 'self' https:",
       "object-src 'none'",
       "base-uri 'self'",

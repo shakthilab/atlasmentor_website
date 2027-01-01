@@ -170,6 +170,28 @@ html:not(.js) .elementor-invisible {
   margin-top: 15px !important;
 }
 
+/* Popup: keep the content inside the box on phones, where it was a full screen
+   wide and its right edge (and the captcha) was cut off */
+#elementor-popup-modal-664 .dialog-message {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Popup form: make the country select match the text inputs beside it, with
+   placeholder-grey text until a country is chosen */
+#elementor-popup-modal-664 .elementor-select-wrapper select {
+  min-height: 42px;
+  padding-left: 16px;
+}
+
+#elementor-popup-modal-664 .elementor-select-wrapper select:invalid {
+  color: rgba(114, 114, 114, 0.6);
+}
+
+#elementor-popup-modal-664 .elementor-select-wrapper select option {
+  color: #333333;
+}
+
 /* Style the file upload field container to match other textual fields */
 .elementor-upload-field {
   width: 100% !important;

@@ -29,7 +29,8 @@ The system writes data to 6 separate tabs in the Google Sheet:
 3. **`Admission Form (Inner Country)`**
    * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `Preferred Country`, `Preferred University`
 4. **`Admission Form (Popup)`**
-   * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `NEET Marks`, `State`, `City`
+   * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `NEET Marks`, `State`, `City`, `Preferred Country`
+   * `NEET Marks` and `City` are no longer asked in the popup; the columns stay for older leads. **Add the `Preferred Country` header to this tab**: the script only writes values whose header exists in row 1.
 5. **`Contact Form`**
    * Columns: `Timestamp`, `Page URL`, `Name`, `Phone`, `Email`
 6. **`Footer Admission`**
@@ -53,7 +54,7 @@ const SHEETS_CONFIG = {
   "University Form": ["Timestamp", "Page URL", "Name", "Email", "Mobile Number"],
   "Admission Form (Homepage)": ["Timestamp", "Page URL", "Full Name", "Mobile Number", "Email Address", "Preferred Country", "Preferred University", "Uploaded Files"],
   "Admission Form (Inner Country)": ["Timestamp", "Page URL", "Full Name", "Mobile Number", "Email Address", "Preferred Country", "Preferred University"],
-  "Admission Form (Popup)": ["Timestamp", "Page URL", "Full Name", "Mobile Number", "Email Address", "NEET Marks", "State", "City"],
+  "Admission Form (Popup)": ["Timestamp", "Page URL", "Full Name", "Mobile Number", "Email Address", "NEET Marks", "State", "City", "Preferred Country"],
   "Contact Form": ["Timestamp", "Page URL", "Name", "Phone", "Email"],
   "Footer Admission": ["Timestamp", "Page URL", "Full Name", "Mobile Number"]
 };

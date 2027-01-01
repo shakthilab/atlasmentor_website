@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { loadCountryOptions } from '@/lib/website-countries';
+import { mountTurnstile } from '@/lib/turnstile';
 
 interface PopupProps {
   html: string;
@@ -34,6 +36,21 @@ export default function Popup({ html }: PopupProps) {
         window.removeEventListener('keydown', handleKeyDown);
       };
     }
+  }, [isOpen]);
+
+  // Fill "Preferred Country" from the API and show the captcha. Done on the DOM rather than through
+  // state, because re-rendering the raw HTML would clear what was typed.
+  useEffect(() => {
+    if (!isOpen) return;
+    const select = document.querySelector<HTMLSelectElement>('#form-field-popup_country');
+    if (!select) return;
+    const controller = new AbortController();
+    loadCountryOptions(select, controller.signal);
+    const unmountTurnstile = select.form ? mountTurnstile(select.form) : undefined;
+    return () => {
+      controller.abort();
+      unmountTurnstile?.();
+    };
   }, [isOpen]);
 
   // Close popup after successful form submission
