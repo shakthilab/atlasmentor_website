@@ -31,8 +31,20 @@ export function isCrmForm(form: HTMLFormElement): boolean {
   return crmField(form, 'phone') !== null;
 }
 
+// The CRM's code for each form (describeLead's variants in FormHandlerClient),
+// shown as the lead's "Source detail". The CRM ignores one it doesn't know.
+const CRM_FORMS: Record<string, string> = {
+  'Admission Form (Popup)': 'MAIN_POPUP',
+  'Admission Form (Homepage)': 'HOMEPAGE',
+  'Admission Form (Inner Country)': 'ADMISSION',
+  'University Form': 'UNIVERSITY_PAGE',
+  'Contact Form': 'CONTACT_PAGE',
+  'Footer Admission': 'FOOTER_CALLBACK',
+};
+
 export async function sendToCrm(
   form: HTMLFormElement,
+  formVariant: string,
   turnstileToken: string
 ): Promise<CrmResult> {
   const text = (answer: string) => crmField<HTMLInputElement>(form, answer)?.value || '';
@@ -51,6 +63,9 @@ export async function sendToCrm(
         state: text('state') || undefined,
         country: selectedCode(crmField(form, 'country')) || undefined,
         university: selectedCode(crmField(form, 'university')) || undefined,
+        form: CRM_FORMS[formVariant],
+        // The path only: the query can hold ad click IDs.
+        page: window.location.pathname,
         turnstileToken,
       }),
     });

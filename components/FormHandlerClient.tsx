@@ -169,7 +169,7 @@ export default function FormHandlerClient() {
         const crm = !useCrm
           ? null
           : token
-            ? await sendToCrm(form, token)
+            ? await sendToCrm(form, formParams(form, data).form_variant, token)
             : { status: 'rejected' as const, message: CAPTCHA_MESSAGE };
 
         if (crm?.status === 'saved') {
