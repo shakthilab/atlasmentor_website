@@ -9,12 +9,14 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Popup from "@/components/Popup";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import BodyClassManager from "@/components/BodyClassManager";
 import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FormHandlerClient from "@/components/FormHandlerClient";
+import EnquiryForms from "@/components/EnquiryForms";
 import EnquiryClickTracking from "@/components/EnquiryClickTracking";
 import MetaPixelRouteTracking from "@/components/MetaPixelRouteTracking";
-import { META_PIXEL_ID } from "@/lib/meta-pixel";
+import { META_PIXEL_HOSTS, META_PIXEL_ID } from "@/lib/meta-pixel";
 import ElementorInteractions from "@/components/ElementorInteractions";
 import HeroTransition from "@/components/HeroTransition";
 import { siteGraphSchema, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, DEFAULT_ROBOTS } from "@/lib/seo";
@@ -119,7 +121,7 @@ export default function RootLayout({
           id="meta-pixel"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `!function(f,b,e,v,n,t,s)
+            __html: `if(${META_PIXEL_HOSTS}.test(location.hostname)){!function(f,b,e,v,n,t,s)
             {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};
             if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
@@ -129,7 +131,7 @@ export default function RootLayout({
             'https://connect.facebook.net/en_US/fbevents.js');
             fbq.disablePushState = true;
             fbq('init', '${META_PIXEL_ID}');
-            fbq('track', 'PageView');`,
+            fbq('track', 'PageView');}`,
           }}
         />
       </head>
@@ -156,6 +158,7 @@ export default function RootLayout({
         <BodyClassManager />
         <ElementorInteractions />
         <FormHandlerClient />
+        <EnquiryForms />
         <EnquiryClickTracking />
         {/* Route-change PageViews; the Pixel's own pushState tracking is off (see snippet). */}
         <MetaPixelRouteTracking />
@@ -166,6 +169,7 @@ export default function RootLayout({
           </HeroTransition>
           <Footer />
         </div>
+        <WhatsAppButton />
         <Popup html={popupHtml} />
 
         {/* Load Swiper.js dynamically on the client side */}

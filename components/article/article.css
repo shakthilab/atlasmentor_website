@@ -962,8 +962,8 @@
 .ae .ae-totop,
 .ae .ae-totop:focus {
   position: fixed;
-  right: 20px;
-  bottom: 24px;
+  right: 26px;
+  bottom: 92px; /* above the WhatsApp button */
   z-index: 900;
   display: grid;
   place-items: center;

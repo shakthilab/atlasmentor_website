@@ -2,28 +2,32 @@
 
 import { useEffect } from 'react';
 import { trackEvent } from '@/lib/analytics';
+import { trackMetaLead } from '@/lib/meta-pixel';
+import { isCrmForm, sendToCrm } from '@/lib/crm-leads';
+import { TURNSTILE_FIELD, resetTurnstile, turnstileEnabled, turnstileToken } from '@/lib/turnstile';
 
 // Mirrors the form-variant detection in app/api/leads/route.ts so GA4 lead
 // events can be segmented the same way as the Google Sheet tabs. Only
 // non-personal fields are read here.
 function describeLead(formName: string, fields: Record<string, string>) {
   let formVariant = formName;
-  let countryInterest: string | undefined;
+  let countryInterest: string | undefined = fields['form_fields[country]'];
   if (formName === 'Admission Form') {
-    if ('form_fields[field_6b7cd2c][]' in fields) {
+    if (fields['form_id'] === '95802be' || 'form_fields[field_6b7cd2c][]' in fields) {
       formVariant = 'Admission Form (Homepage)';
       countryInterest = fields['form_fields[field_e023343]'];
-    } else if ('form_fields[field_d3c26c0]' in fields) {
-      // Popup: field_e023343 holds NEET marks here, so don't send it.
+    } else if ('form_fields[popup_country]' in fields) {
       formVariant = 'Admission Form (Popup)';
+      countryInterest = fields['form_fields[popup_country]'];
     } else {
       formVariant = 'Admission Form (Inner Country)';
       countryInterest = fields['form_fields[field_e023343]'];
     }
   }
-  // Defensive allow-list: the field is a fixed <select> ("MBBS In Georgia"…),
+  // Defensive allow-list: the field is a fixed <select> ("MBBS In Georgia"…,
+  // or one of the two undecided answers),
   // so anything else is dropped rather than risk sending free text to GA4.
-  const safeCountry = countryInterest && /^MBBS In [A-Za-z ]{2,30}$/.test(countryInterest) ? countryInterest : undefined;
+  const safeCountry = countryInterest && /^(MBBS In [A-Za-z ]{2,30}|Not Decided Yet|Need Assistance in Choosing a Country)$/.test(countryInterest) ? countryInterest : undefined;
   return { formVariant, countryInterest: safeCountry };
 }
 
@@ -68,8 +72,11 @@ function leadIdFor(form: HTMLFormElement, fields: Record<string, string>): strin
   return id;
 }
 
+const CAPTCHA_MESSAGE =
+  'Please complete the security check above and try again. If you cannot see it, WhatsApp +91 9220582597 or call +91 8226888163.';
+
 const NETWORK_ERROR_MESSAGE =
-  'We could not reach our server, so your enquiry was not sent. Please check your connection and try again, or WhatsApp +91 7859033144 / call +91 8226888163.';
+  'We could not reach our server, so your enquiry was not sent. Please check your connection and try again, or WhatsApp +91 9220582597 / call +91 8226888163.';
 
 export default function FormHandlerClient() {
   useEffect(() => {
@@ -124,15 +131,21 @@ export default function FormHandlerClient() {
       formData.forEach((value, key) => {
         data[key] = value.toString();
       });
+      // Single-use and not an answer: keep it out of the Sheet and the lead ID.
+      delete data[TURNSTILE_FIELD];
 
       // form_submit: a submission attempt that passed browser validation.
       // Compare with generate_lead to see how many attempts fail.
       trackEvent('form_submit', formParams(form, data));
       const leadId = leadIdFor(form, data);
+      let token = '';
 
-      try {
-        const response = await fetch('/api/leads/', {
+      // savedInCrm tells the server the enquiry is stored already, so it reports
+      // the Lead to Meta whether or not the Sheet takes its copy.
+      const sendToSheet = (savedInCrm: boolean) =>
+        fetch('/api/leads/', {
           method: 'POST',
+          keepalive: savedInCrm,
           headers: {
             'Content-Type': 'application/json',
           },
@@ -141,20 +154,44 @@ export default function FormHandlerClient() {
             fields: data,
             url: window.location.href,
             leadId,
+            savedInCrm,
           }),
         });
 
+      try {
+        let stored = false;
         let result: { success?: boolean; delivered?: boolean | null; message?: string } = {};
-        try {
-          result = await response.json();
-        } catch {
-          // Non-JSON reply (e.g. a platform error page): treat as not received.
+
+        // Enquiries go to the CRM first, with its captcha token. Without a
+        // site key (not set up yet) it goes to the Sheet only, as before.
+        const useCrm = turnstileEnabled && isCrmForm(form);
+        if (useCrm) token = await turnstileToken(form);
+        const crm = !useCrm
+          ? null
+          : token
+            ? await sendToCrm(form, formParams(form, data).form_variant, token)
+            : { status: 'rejected' as const, message: CAPTCHA_MESSAGE };
+
+        if (crm?.status === 'saved') {
+          stored = true;
+          // The Sheet keeps its copy; /api/leads alerts the team if that fails.
+          sendToSheet(true).catch(() => {});
+        } else if (crm?.status === 'rejected') {
+          result = { message: crm.message };
+        } else {
+          const response = await sendToSheet(false);
+          try {
+            result = await response.json();
+          } catch {
+            // Non-JSON reply (e.g. a platform error page): treat as not received.
+          }
+          stored = response.ok && result.success === true;
         }
 
         const params = formParams(form, data);
-        if (response.ok && result.success === true) {
-          // The server confirmed the lead is stored (Google Sheet accepted it,
-          // or it was already stored under this lead ID).
+        if (stored) {
+          // Confirmed stored: in the CRM, or the Google Sheet accepted it (or
+          // already had it under this lead ID).
           messageContainer.classList.add('elementor-message-success');
           messageContainer.innerText = result.message || 'Your submission was successful. Thank you!';
           messageContainer.style.display = 'block';
@@ -164,6 +201,7 @@ export default function FormHandlerClient() {
           // GA4 recommended lead event: mark `generate_lead` as a key event in
           // GA4 Admin → Events. Only ever sent for a stored lead.
           trackEvent('generate_lead', params);
+          trackMetaLead(leadId, params.form_variant);
 
           window.dispatchEvent(new CustomEvent('elementor-form-success', { detail: { form } }));
         } else {
@@ -192,6 +230,7 @@ export default function FormHandlerClient() {
           }
           submitButton.disabled = false;
         }
+        if (token) resetTurnstile(form);
         submittingForms.delete(form);
       }
     };

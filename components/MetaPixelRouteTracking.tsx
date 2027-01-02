@@ -15,12 +15,6 @@ import { META_PIXEL_ID } from '@/lib/meta-pixel';
 // trackSingle, not track: the Pixel silently drops a second
 // fbq('track', 'PageView') within one page load.
 
-declare global {
-  interface Window {
-    fbq?: (...args: unknown[]) => void;
-  }
-}
-
 const POLL_MS = 50;
 const MAX_WAIT_MS = 1000;
 

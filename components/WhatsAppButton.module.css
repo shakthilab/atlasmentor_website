@@ -1,0 +1,105 @@
+/* Below the popup (99999); level with the blog's back-to-top, which sits above it. */
+.button,
+.button:visited {
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  /* WhatsApp green, darkened so the white icon keeps 3:1 contrast. */
+  background: #1b9e4b;
+  text-decoration: none;
+  box-shadow: 0 6px 18px -6px rgba(27, 42, 58, 0.45);
+  transition: background-color 0.2s ease, translate 0.2s ease, transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+}
+.icon {
+  width: 30px;
+  height: 30px;
+  fill: #fff; /* not currentColor: the site's link styles change the colour */
+}
+.button:focus-visible {
+  outline: 3px solid #34495e;
+  outline-offset: 3px;
+}
+.button:active {
+  background: #157a3a;
+  transform: scale(0.96);
+}
+
+/* Read by screen readers always; seen on hover and keyboard focus. */
+.label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  padding: 8px 12px;
+  border: 1px solid #dadada;
+  border-radius: 6px;
+  background: #fff;
+  color: #34495e;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.button:focus-visible .label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+@media (hover: hover) {
+  .button:hover {
+    background: #157a3a;
+    transform: translateY(-2px);
+  }
+  .button:hover .label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* At the end of the page: clear of the footer's policy links. */
+@media (min-width: 768px) {
+  .button[data-end='true'] {
+    translate: 0 -72px;
+  }
+}
+
+@media (max-width: 767px) {
+  .button,
+  .button:visited {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 52px;
+    height: 52px;
+  }
+  .icon {
+    width: 28px;
+    height: 28px;
+  }
+  /* Away while scrolling down, and while typing in a form (it would cover the fields). */
+  .button[data-away='true'],
+  :global(body:has(form :is(input, select, textarea):focus)) .button {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .label {
+    transition: none;
+  }
+}
+@media print {
+  .button {
+    display: none;
+  }
+}

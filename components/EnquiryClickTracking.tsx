@@ -25,6 +25,7 @@ function classify(href: string): 'whatsapp_click' | 'phone_click' | 'email_click
 }
 
 function linkLocation(el: Element): string {
+  if (el.closest('[data-floating-whatsapp]')) return 'floating';
   if (el.closest('header, #masthead, .site-header, .elementor-location-header')) return 'header';
   if (el.closest('footer, #colophon, .site-footer, .elementor-location-footer')) return 'footer';
   if (el.closest('[role="dialog"], .elementor-popup-modal, .dialog-widget')) return 'popup';

@@ -219,34 +219,32 @@ html:not(.js) .elementor-invisible {
   margin-top: 15px !important;
 }
 
-/* Style the file upload field container to match other textual fields */
-.elementor-upload-field {
+/* Popup: keep the content inside the box on phones, where it was a full screen
+   wide and its right edge (and the captcha) was cut off */
+#elementor-popup-modal-664 .dialog-message {
   width: 100% !important;
-  font-family: Roboto, sans-serif !important;
-  font-size: 14px !important;
-  color: #727272 !important;
-  background-color: #ffffff !important;
-  border: 1px solid #dadada !important;
-  border-radius: 3px !important;
-  padding: 4px 6px !important;
-  box-sizing: border-box !important;
-  cursor: pointer !important;
+  max-width: 100% !important;
 }
 
-/* Style the file input button inside the input element */
-.elementor-upload-field::file-selector-button {
-  border: 1px solid #cccccc !important;
-  background-color: #f3f3f3 !important;
-  padding: 4px 10px !important;
-  border-radius: 2px !important;
-  font-size: 13px !important;
-  cursor: pointer !important;
-  color: #333333 !important;
-  margin-right: 10px !important;
+/* The captcha takes no room until the visitor starts filling in the form
+   (lib/turnstile.ts) */
+[data-turnstile-row]:not([data-shown]) {
+  display: none !important;
 }
 
-.elementor-upload-field::file-selector-button:hover {
-  background-color: #e5e5e5 !important;
+/* Popup form: make the country select match the text inputs beside it, with
+   placeholder-grey text until a country is chosen */
+#elementor-popup-modal-664 .elementor-select-wrapper select {
+  min-height: 42px;
+  padding-left: 16px;
+}
+
+#elementor-popup-modal-664 .elementor-select-wrapper select:invalid {
+  color: rgba(114, 114, 114, 0.6);
+}
+
+#elementor-popup-modal-664 .elementor-select-wrapper select option {
+  color: #333333;
 }
 
 /* ===== MBBS Atlas Country Cards — exact match to live atlasmentor.com =====
@@ -4131,4 +4129,30 @@ html:not(.js) .elementor-invisible {
   max-width: 360px !important;
   margin-left: auto !important;
   margin-right: auto !important;
+}
+/* Contact page: the offices, phone and email boxes share one size
+   when side by side (stacked on phones, each fits its own text). */
+@media (min-width: 768px) {
+  .elementor-element-35d44d09 .elementor-widget-elementskit-icon-box,
+  .elementor-element-35d44d09 .elementor-widget-container,
+  .elementor-element-35d44d09 .ekit-wid-con,
+  .elementor-element-35d44d09 .elementskit-infobox {
+    box-sizing: border-box;
+    height: 100%;
+  }
+
+  /* The long email address must not stretch its box past the others. */
+  .elementor-element-35d44d09 .elementor-widget-wrap {
+    min-width: 0;
+  }
+
+  .elementor-element-35d44d09 .elementor-widget-container .elementskit-infobox {
+    padding-inline: 15px !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .elementor-element-35d44d09 .elementskit-infobox .box-body p {
+    font-size: 15px !important;
+  }
 }
