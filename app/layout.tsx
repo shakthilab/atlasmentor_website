@@ -9,6 +9,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Popup from "@/components/Popup";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import BodyClassManager from "@/components/BodyClassManager";
 import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FormHandlerClient from "@/components/FormHandlerClient";
@@ -168,6 +169,7 @@ export default function RootLayout({
           </HeroTransition>
           <Footer />
         </div>
+        <WhatsAppButton />
         <Popup html={popupHtml} />
 
         {/* Load Swiper.js dynamically on the client side */}
