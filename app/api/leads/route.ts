@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { deliverToSheet, deliverOnce, isValidLeadId, sendDeliveryAlert, type DeliveryResult } from '@/lib/lead-delivery';
+import { buildMetaLead, sendMetaLead } from '@/lib/meta-capi';
 
 // Up to 3 Sheets attempts (7 s each, with backoff) fit inside this budget.
 export const maxDuration = 30;
@@ -94,8 +95,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, delivered: false, message: `We could not read your enquiry. ${FALLBACK_CONTACT}` }, { status: 400 });
   }
 
-  const { formName, fields, url, leadId: clientLeadId } = (body || {}) as {
-    formName?: unknown; fields?: unknown; url?: unknown; leadId?: unknown;
+  const { formName, fields, url, leadId: clientLeadId, savedInCrm } = (body || {}) as {
+    formName?: unknown; fields?: unknown; url?: unknown; leadId?: unknown; savedInCrm?: unknown;
   };
   if (typeof formName !== 'string' || !fields || typeof fields !== 'object' || Array.isArray(fields)) {
     return NextResponse.json({ success: false, delivered: false, message: `We could not read your enquiry. ${FALLBACK_CONTACT}` }, { status: 400 });
@@ -124,6 +125,20 @@ export async function POST(request: Request) {
     after(() => sendDeliveryAlert({ leadId, formName, targetSheet: '-', reason: 'unmapped_form', attempts: 0, pagePath }));
     return NextResponse.json({ success: false, delivered: false, leadId, message: `We could not submit this form. ${FALLBACK_CONTACT}` }, { status: 422 });
   }
+
+  // Once the enquiry is saved, after the visitor has their answer.
+  const reportMetaLead = () => {
+    const event = buildMetaLead(request, {
+      leadId,
+      form: targetSheet,
+      pageUrl,
+      name: payload['Full Name'] || payload['Name'],
+      phone: payload['Mobile Number'] || payload['Phone'],
+      email: payload['Email Address'] || payload['Email'],
+    });
+    after(() => sendMetaLead(event));
+  };
+  if (savedInCrm === true) reportMetaLead();
 
   const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
   const isProduction = process.env.VERCEL_ENV === 'production' || (process.env.NODE_ENV === 'production' && !!process.env.VERCEL);
@@ -166,6 +181,8 @@ export async function POST(request: Request) {
       { status: 503 }
     );
   }
+
+  if (savedInCrm !== true) reportMetaLead();
 
   return NextResponse.json({
     success: true,

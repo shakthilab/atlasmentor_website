@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { trackEvent } from '@/lib/analytics';
+import { trackMetaLead } from '@/lib/meta-pixel';
 import { isCrmForm, sendToCrm } from '@/lib/crm-leads';
 import { TURNSTILE_FIELD, resetTurnstile, turnstileEnabled, turnstileToken } from '@/lib/turnstile';
 
@@ -139,10 +140,12 @@ export default function FormHandlerClient() {
       const leadId = leadIdFor(form, data);
       let token = '';
 
-      const sendToSheet = (keepalive: boolean) =>
+      // savedInCrm tells the server the enquiry is stored already, so it reports
+      // the Lead to Meta whether or not the Sheet takes its copy.
+      const sendToSheet = (savedInCrm: boolean) =>
         fetch('/api/leads/', {
           method: 'POST',
-          keepalive,
+          keepalive: savedInCrm,
           headers: {
             'Content-Type': 'application/json',
           },
@@ -151,6 +154,7 @@ export default function FormHandlerClient() {
             fields: data,
             url: window.location.href,
             leadId,
+            savedInCrm,
           }),
         });
 
@@ -197,6 +201,7 @@ export default function FormHandlerClient() {
           // GA4 recommended lead event: mark `generate_lead` as a key event in
           // GA4 Admin → Events. Only ever sent for a stored lead.
           trackEvent('generate_lead', params);
+          trackMetaLead(leadId, params.form_variant);
 
           window.dispatchEvent(new CustomEvent('elementor-form-success', { detail: { form } }));
         } else {
