@@ -21,14 +21,22 @@ export default function Header() {
           }
 
           /* Force display and prevent clipping of submenu dropdowns on hover */
-          .elementor-nav-menu li.menu-item-has-children:hover > ul.sub-menu,
-          .elementor-nav-menu li.menu-item-has-children:focus-within > ul.sub-menu {
+          .elementor-nav-menu li.menu-item-has-children:not(.am-submenu-dismissed):hover > ul.sub-menu,
+          .elementor-nav-menu li.menu-item-has-children:not(.am-submenu-dismissed):focus-within > ul.sub-menu {
             display: block !important;
             opacity: 1 !important;
             visibility: visible !important;
             height: auto !important;
             max-height: none !important;
             overflow: visible !important;
+          }
+
+          /* Keep submenu hidden after choosing a link until the pointer leaves */
+          .elementor-nav-menu li.menu-item-has-children.am-submenu-dismissed > ul.sub-menu {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
           }
         }
 

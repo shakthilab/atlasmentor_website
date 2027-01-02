@@ -175,6 +175,40 @@ html:not(.js) .elementor-invisible {
   transform: translate3d(0, 0, 0);
 }
 
+/* Loading circle shown while the next page loads (components/HeroTransition.tsx) */
+.am-page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  animation: am-loader-in 0.15s ease-out both;
+}
+.am-page-loader__ring {
+  width: 56px;
+  height: 56px;
+  border: 5px solid #d5dcec;
+  border-top-color: #de8017;
+  border-radius: 50%;
+  animation: am-loader-spin 0.8s linear infinite;
+}
+.am-page-loader__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes am-loader-in { from { opacity: 0; } }
+@keyframes am-loader-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .am-page-loader__ring { animation-duration: 2.4s; }
+}
+
 /* Center the Razorpay embed button */
 .elementor-shortcode form,
 .elementor-shortcode .razorpay-embed-btn {

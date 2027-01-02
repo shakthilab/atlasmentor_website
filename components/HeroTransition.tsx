@@ -24,7 +24,9 @@ export default function HeroTransition({ children }: { children: React.ReactNode
   const router = useRouter();
   const pathname = usePathname();
 
-  const [, startTransition] = useTransition();
+  // isPending stays true until the next page (and its stylesheets) is ready to
+  // show, and resets by itself even if the navigation is cancelled or fails.
+  const [isPending, startTransition] = useTransition();
   const overlayRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -211,7 +213,9 @@ export default function HeroTransition({ children }: { children: React.ReactNode
         } else {
           // If no hero element, perform normal fast navigation
           window.scrollTo(0, 0);
-          router.push(href);
+          startTransition(() => {
+            router.push(href);
+          });
         }
       }
     };
@@ -230,6 +234,16 @@ export default function HeroTransition({ children }: { children: React.ReactNode
     <div ref={containerRef} style={{ position: 'relative', width: '100%' }}>
       <div ref={overlayRef} style={{ opacity: 0, display: 'none' }} />
       {children}
+      {/* Loading circle between pages. Empty in the server HTML, so crawlers
+          and the first page load never see it. */}
+      <div role="status">
+        {isPending && (
+          <div className="am-page-loader">
+            <span className="am-page-loader__ring" aria-hidden="true" />
+            <span className="am-page-loader__text">Loading page</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
