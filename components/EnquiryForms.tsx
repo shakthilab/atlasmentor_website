@@ -9,16 +9,23 @@ import { mountTurnstile } from '@/lib/turnstile';
 // popup), and shows the captcha once the visitor starts filling one in. Done on the DOM because the forms are saved
 // HTML, and only when a form comes near the screen: the footer form is on every
 // page, and most visits never reach it.
-const STARTS = ['focusin', 'pointerdown', 'input'] as const; // input: autofill without a tap
+// input: autofill without a tap. submit: nothing else started it.
+const STARTS = ['focusin', 'pointerdown', 'input', 'submit'] as const;
 
 function mountTurnstileOnStart(form: HTMLFormElement): () => void {
   let unmount: (() => void) | undefined;
   const stop = () => STARTS.forEach((type) => form.removeEventListener(type, start));
-  const start = () => {
+  const start = (e?: Event) => {
+    // Pressing Submit must not show the captcha yet: it would push the button
+    // from under the pointer, and the browser would drop the click.
+    if (e && e.type !== 'submit' && (e.target as Element).closest('button')) return;
     stop();
     unmount = mountTurnstile(form);
   };
   STARTS.forEach((type) => form.addEventListener(type, start));
+  // A field was already in use before the page's script was ready.
+  const active = document.activeElement;
+  if (active && form.contains(active) && !active.closest('button')) start();
   return () => {
     stop();
     unmount?.();
