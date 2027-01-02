@@ -40,7 +40,7 @@ export default function HeaderClient() {
     const handleSubMenuClick = (e: MouseEvent) => {
       const link = e.target as HTMLElement;
       const parentLi = link.closest('.menu-item-has-children');
-      
+
       // If we clicked a parent menu item on a mobile screen size, expand it
       if (parentLi && link.tagName === 'A' && window.innerWidth < 768) {
         const subMenu = parentLi.querySelector('.sub-menu');
@@ -77,7 +77,7 @@ export default function HeaderClient() {
       if (window.innerWidth < 768) return;
       const target = e.target as HTMLElement;
       const relatedTarget = e.relatedTarget as HTMLElement;
-      
+
       const li = target.closest('.menu-item-has-children');
       if (li && (!relatedTarget || !li.contains(relatedTarget))) {
         const subMenu = li.querySelector('.sub-menu') as HTMLElement;
@@ -93,7 +93,7 @@ export default function HeaderClient() {
     document.addEventListener('click', handleSubMenuClick);
     document.addEventListener('mouseover', handleMouseOver);
     document.addEventListener('mouseout', handleMouseOut);
-    
+
     return () => {
       document.removeEventListener('click', handleMenuToggleClick);
       document.removeEventListener('click', handleSubMenuClick);

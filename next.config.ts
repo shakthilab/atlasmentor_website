@@ -51,11 +51,14 @@ const nextConfig: NextConfig = {
     // need those inline scripts wired through Next's nonce mechanism. If a
     // new analytics/marketing tag is added later, its domain needs adding
     // to connect-src/script-src here or the browser will silently block it.
+    const isDev = process.env.NODE_ENV === "development";
     const csp = [
       "default-src 'self'",
       // Razorpay's payment-button script is embedded on the homepage; GTM,
       // Clarity, Ahrefs and the Meta Pixel are the analytics/tag scripts.
-      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://checkout.razorpay.com https://*.razorpay.com",
+      // React dev mode needs 'unsafe-eval' for callstack reconstruction;
+      // production never uses eval() and keeps it excluded.
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://analytics.ahrefs.com https://www.clarity.ms https://*.clarity.ms https://connect.facebook.net https://checkout.razorpay.com https://*.razorpay.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",

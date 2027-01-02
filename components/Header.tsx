@@ -122,6 +122,97 @@ export default function Header() {
           line-height: 1 !important;
           text-decoration: none !important;
         }
+
+        /* Keep contact numbers/email visible on left; uniform 16px social icons (Instagram, YouTube, Facebook) on right */
+        .elementor-61 .elementor-element.elementor-element-e3a68eb {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          padding-left: 24px !important;
+          padding-right: 24px !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-7ced0d6,
+        .elementor-61 .elementor-element.elementor-element-289aefd,
+        .elementor-61 .elementor-element.elementor-element-1fa4c3f {
+          width: auto !important;
+          max-width: none !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-7ced0d6 {
+          --e-icon-list-icon-size: 16px !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-7ced0d6 .elementor-icon-list-items.elementor-inline-items,
+        .elementor-61 .elementor-element.elementor-element-117711d .elementor-icon-list-items.elementor-inline-items {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 12px 22px !important;
+          margin: 0 !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-7ced0d6 .elementor-icon-list-items.elementor-inline-items .elementor-icon-list-item,
+        .elementor-61 .elementor-element.elementor-element-117711d .elementor-icon-list-items.elementor-inline-items .elementor-icon-list-item {
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-7ced0d6 .elementor-icon-list-item > a,
+        .elementor-61 .elementor-element.elementor-element-117711d .elementor-icon-list-item > a {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 6px !important;
+          white-space: nowrap !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-7ced0d6 .elementor-icon-list-icon,
+        .elementor-61 .elementor-element.elementor-element-117711d .elementor-icon-list-icon {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          padding: 0 !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-7ced0d6 .elementor-icon-list-icon i,
+        .elementor-61 .elementor-element.elementor-element-117711d .elementor-icon-list-icon i {
+          font-size: 16px !important;
+          width: 16px !important;
+          height: 16px !important;
+          line-height: 16px !important;
+          color: #ffffff !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-f267e6e {
+          --icon-size: 16px !important;
+          --grid-column-gap: 10px !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-f267e6e > .elementor-widget-container {
+          padding: 0 !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-f267e6e .elementor-social-icons-wrapper {
+          display: flex !important;
+          align-items: center !important;
+          gap: 10px !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-f267e6e .elementor-social-icon {
+          width: 30px !important;
+          height: 30px !important;
+          padding: 0 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          background-color: transparent !important;
+          border: none !important;
+          border-radius: 4px !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-f267e6e .elementor-social-icon svg {
+          width: 16px !important;
+          height: 16px !important;
+          fill: #ffffff !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-f267e6e .elementor-social-icon:hover {
+          background-color: rgba(255, 255, 255, 0.16) !important;
+        }
+        .elementor-61 .elementor-element.elementor-element-f267e6e .elementor-social-icon:hover svg {
+          fill: #ffffff !important;
+        }
       `}} />
       <RichHtml html={headerHtml} />
       <HeaderClient />

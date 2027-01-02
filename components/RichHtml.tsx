@@ -3,6 +3,7 @@ import serializeDom from "dom-serializer";
 import React from "react";
 import Image from "next/image";
 import dimensions from "@/lib/image-dimensions.json";
+import FaqItem from "@/components/FaqItem";
 import YouTubeFacade from "@/components/YouTubeFacade";
 
 const dimensionManifest = dimensions as Record<string, { width: number; height: number }>;
@@ -60,22 +61,20 @@ function findAncestor(node: Element, test: (el: Element) => boolean): Element | 
   return null;
 }
 
-// Converts one scraped ElementsKit FAQ card into a native <details>/<summary>.
-// The question and answer are both plain server-rendered HTML, and opening
-// an item needs no JavaScript at all (the old script-driven accordion only
-// let the first item open, and hid every answer when JS was blocked).
-// `name` groups the cards of one accordion so the browser itself closes the
-// others when one opens. Class names are kept so the existing ElementsKit
-// styling (.elementskit-card-header > .elementskit-btn-link …) still applies;
-// open/closed visuals are keyed off details[open] in app/globals.css.
+// Converts one scraped ElementsKit FAQ card into the site's shared <FaqItem>,
+// so every page gets the home page's FAQ design. The first card of each
+// accordion starts open, and the accordion's id groups its cards so the
+// browser closes the others when one opens.
 function renderFaqCard(card: Element, options: HTMLReactParserOptions): React.ReactElement | undefined {
   const header = findDescendant(card, (el) => hasClass(el, "elementskit-card-header"));
   const toggler = header && findDescendant(header, (el) => hasClass(el, "ekit-accordion--toggler"));
   const panel = findDescendant(card, (el) => hasClass(el, "collapse"));
   if (!header || !toggler || !panel) return undefined;
 
+  const title = findDescendant(toggler, (el) => hasClass(el, "ekit-accordion-title")) || toggler;
+  const body = findDescendant(panel, (el) => hasClass(el, "ekit-accordion--content")) || panel;
   const accordion = findAncestor(card, (el) => hasClass(el, "elementskit-accordion"));
-  const isOpen = hasClass(panel, "show");
+  const isFirst = !!accordion && findDescendant(accordion, (el) => hasClass(el, "elementskit-card")) === card;
 
   // Some scraped cards are missing a closing </div>, so the parser nests the
   // following cards inside this one. Render anything besides this card's own
@@ -87,24 +86,14 @@ function renderFaqCard(card: Element, options: HTMLReactParserOptions): React.Re
 
   return (
     <>
-    <details
-      className="elementskit-card"
-      name={accordion?.attribs?.id || undefined}
-      open={isOpen || undefined}
+    <FaqItem
+      id={panel.attribs?.id}
+      group={accordion?.attribs?.id || undefined}
+      open={isFirst}
+      question={domToReact(title.children as DOMNode[], options)}
     >
-      <summary className="elementskit-card-header" id={header.attribs?.id}>
-        <span className="elementskit-btn-link">
-          {domToReact(toggler.children as DOMNode[], options)}
-        </span>
-      </summary>
-      <div
-        id={panel.attribs?.id}
-        className="ekit-accordion-panel"
-        aria-labelledby={panel.attribs?.["aria-labelledby"]}
-      >
-        {domToReact(panel.children as DOMNode[], options)}
-      </div>
-    </details>
+      {domToReact(body.children as DOMNode[], options)}
+    </FaqItem>
     {rest.length > 0 && domToReact(rest as DOMNode[], options)}
     </>
   );
@@ -141,7 +130,7 @@ function collapseWhitespace(html: string): string {
 // Lighthouse Performance score, especially on mobile, since it delayed
 // First Contentful Paint/Largest Contentful Paint behind JS execution on
 // every single page. FAQ accordions are converted to native
-// <details>/<summary> (see renderFaqCard), so they need no click handler.
+// <details>/<summary> (see FaqItem), so they need no click handler.
 // prioritizeFirstImage: the first <img> is treated as above-the-fold
 // (priority, preloaded at high fetch priority). Pass false for markup that is
 // never above the fold (the footer), otherwise its logo competes with the real

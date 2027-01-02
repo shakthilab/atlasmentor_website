@@ -1,3 +1,4 @@
+import FaqItem from "@/components/FaqItem";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -182,24 +183,17 @@ export function ResourceLinks({ title = "Further reading", links }: { title?: st
 }
 
 /* 9. FAQ accordion ------------------------------------------------------ */
-// Native <details>: every answer is in the server HTML (matches FAQPage
-// schema), opens with keyboard and without JavaScript.
+// Same FAQ cards as the home page and every other page (components/FaqItem.tsx).
 export function FaqAccordion({ id, title = "Frequently asked questions", faqs }: { id: string; title?: string; faqs: { question: string; answer: string }[] }) {
   if (!faqs.length) return null;
   return (
     <section className="ae-faq" aria-labelledby={id}>
       <SectionHeading id={id}>{title}</SectionHeading>
       <div className="ae-faq-list">
-        {faqs.map((f) => (
-          <details key={f.question} className="ae-faq-item">
-            <summary>
-              <span className="ae-faq-q">{f.question}</span>
-              <span className="ae-faq-icon" aria-hidden="true" />
-            </summary>
-            <div className="ae-faq-a">
-              <p>{f.answer}</p>
-            </div>
-          </details>
+        {faqs.map((f, i) => (
+          <FaqItem key={f.question} group={id} open={i === 0} question={f.question}>
+            <p>{f.answer}</p>
+          </FaqItem>
         ))}
       </div>
     </section>

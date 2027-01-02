@@ -15,18 +15,35 @@ import {
   extractAccordionFAQs,
   faqPageSchema,
   articleSchema,
-  CONTENT_REVIEWER,
-  CONTENT_LAST_REVIEWED,
-  extractFeeTableItems,
   feeTableItemListSchema,
   ORG_ID,
   WEBSITE_ID,
   type BreadcrumbItem,
 } from '@/lib/seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import CountryHero from '@/components/CountryHero';
+import CountrySummarySection from '@/components/CountrySummarySection';
+import CountryAdvantagesSection from '@/components/CountryAdvantagesSection';
+import CountryLoanSection from '@/components/CountryLoanSection';
+import CountryFaqSection from '@/components/CountryFaqSection';
+import CountryEligibilitySection, {
+  RUSSIA_ELIGIBILITY_CARDS,
+  VIETNAM_ELIGIBILITY_CARDS,
+} from '@/components/CountryEligibilitySection';
+import CountryAboutSection from '@/components/CountryAboutSection';
+import CountryAdmissionSection from '@/components/CountryAdmissionSection';
+import CountrySyllabusSection from '@/components/CountrySyllabusSection';
+import CountrySafetySection from '@/components/CountrySafetySection';
 import RichHtml from '@/components/RichHtml';
 import UniversityLinks from '@/components/UniversityLinks';
 import GuideLinks from '@/components/GuideLinks';
+import {
+  COUNTRY_ABOUT_DATA,
+  COUNTRY_SAFETY_DATA,
+  extractCountryPageParts,
+  getCountryHeroMeta,
+  getCountryQuickFactsAndFees,
+} from '@/lib/countries';
 
 const GLOBAL_STYLES = [
   "/wp-content/plugins/metronet-profile-picture/dist/blocks.style.build.css",
@@ -130,23 +147,32 @@ export default async function Page({ params }: PageProps) {
   const pageStyles = (data.stylesheets || []).filter(
     (href: string) => !GLOBAL_STYLES.includes(href)
   );
-  // Preload the hero's CSS background (the LCP element) so the browser
-  // fetches it immediately instead of after the stylesheets are parsed.
-  const heroBg = findHeroBackground(data.body, data.stylesheets || []);
-  if (heroBg) preload(heroBg, { as: 'image', fetchPriority: 'high' });
+  const canonical = data.canonical || `${SITE_URL}/${slug}/`;
+  const university = parseUniversityTitle(data.title || '');
+  const studyMatch = slug.match(/^study-mbbs-in-(.+)-for-indian-students$/);
+  const studyCountrySlug = studyMatch ? studyMatch[1] : undefined;
+  const studyCountry = studyCountrySlug ? COUNTRY_NAMES[studyCountrySlug] : undefined;
+  const countryHeroMeta = studyCountrySlug ? getCountryHeroMeta(studyCountrySlug) : null;
 
+  // Preload the hero's CSS background only on pages not using CountryHero's
+  // <Image preload />, to avoid double-preloading the old baked-text banner.
+  if (!countryHeroMeta) {
+    const heroBg = findHeroBackground(data.body, data.stylesheets || []);
+    if (heroBg) preload(heroBg, { as: 'image', fetchPriority: 'high' });
+  }
 
   // Process paths in body content
-  const processedBody = data.body
+  const rawProcessedBody = data.body
     .replace(/(?:\.\.\/)+wp-content\//g, '/wp-content/')
     .replace(/(?:\.\.\/)+wp-includes\//g, '/wp-includes/')
     .replace(/https:\/\/atlasmentor\.com\/wp-content\//g, '/wp-content/')
     .replace(/https:\/\/atlasmentor\.com\/wp-includes\//g, '/wp-includes/');
 
-  const canonical = data.canonical || `${SITE_URL}/${slug}/`;
-  const university = parseUniversityTitle(data.title || '');
-  const studyMatch = slug.match(/^study-mbbs-in-(.+)-for-indian-students$/);
-  const studyCountry = studyMatch ? COUNTRY_NAMES[studyMatch[1]] : undefined;
+  const countryParts = countryHeroMeta && studyCountrySlug
+    ? extractCountryPageParts(rawProcessedBody, studyCountrySlug)
+    : null;
+  const aboutData = studyCountrySlug ? COUNTRY_ABOUT_DATA[studyCountrySlug] : undefined;
+  const safetyData = studyCountrySlug ? COUNTRY_SAFETY_DATA[studyCountrySlug] : undefined;
 
   const breadcrumbItems: BreadcrumbItem[] = (() => {
     const home: BreadcrumbItem = { name: 'Home', url: `${SITE_URL}/` };
@@ -192,7 +218,8 @@ export default async function Page({ params }: PageProps) {
   const mbbsCourseSchema = university
     ? courseSchema({ universityName: university.name, country: university.country, url: canonical })
     : null;
-  const faqSchema = faqPageSchema(extractAccordionFAQs(data.body));
+  const faqs = extractAccordionFAQs(data.body);
+  const faqSchema = faqPageSchema(faqs);
   // /about/ describes the organisation itself: mark it as an AboutPage whose
   // subject is the site-wide #organization entity (see siteGraphSchema()).
   const aboutPageSchema = slug === 'about'
@@ -211,13 +238,32 @@ export default async function Page({ params }: PageProps) {
   const guideArticleSchema = (studyCountry || university)
     ? articleSchema({ headline: data.title || `MBBS in ${studyCountry}`, url: canonical })
     : null;
-  const feeListSchema = studyCountry
-    ? feeTableItemListSchema(extractFeeTableItems(data.body), `MBBS Universities in ${studyCountry} by Fee`)
+  const countrySummary = studyCountrySlug
+    ? getCountryQuickFactsAndFees(studyCountrySlug)
+    : null;
+
+  const feeListSchema = countrySummary
+    ? feeTableItemListSchema(
+        countrySummary.feeRows.map((r) => ({
+          name: r.name,
+          url: `${SITE_URL}${r.url}`,
+          fee: r.fee,
+        })),
+        `MBBS Universities in ${studyCountry} by Fee`
+      )
     : null;
 
   return (
     <main className="single-post">
-      <Breadcrumbs items={breadcrumbItems} />
+      {countryHeroMeta ? (
+        <CountryHero
+          meta={countryHeroMeta}
+          variant="guide"
+          breadcrumbs={breadcrumbItems}
+        />
+      ) : (
+        <Breadcrumbs items={breadcrumbItems} />
+      )}
 
       {/* Page specific stylesheets hoisted to head with precedence for React resource management */}
       {pageStyles.map((href: string) => (
@@ -251,20 +297,91 @@ export default async function Page({ params }: PageProps) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: aboutPageSchema }} />
       )}
 
-      {/* Visible byline + freshness date: the human-readable counterpart to
-          guideArticleSchema above. Keeping the two in sync (same reviewer,
-          same date) is what makes the schema trustworthy rather than an
-          invisible claim search engines and AI systems can't verify. */}
-      {(studyCountry || university) && (
-        <div style={{ maxWidth: 900, margin: "0 auto", padding: "16px 20px 0", fontSize: 14, color: "#555" }}>
-          Reviewed by{" "}
-          <a href={CONTENT_REVIEWER.bioUrl}>{CONTENT_REVIEWER.name}</a>, {CONTENT_REVIEWER.jobTitle}
-          {" · "}Last updated {CONTENT_LAST_REVIEWED}
-        </div>
-      )}
+      {/* Uniform 12-part country guide order across all 7 countries:
+          1. About  2. Advantages  3. Quick Facts  4. Fee Structure
+          5. Eligibility  6. Universities  7. Student Safety
+          8. Validity / NEET / Scholarships & Challenges
+          9. Loan  10. FAQ  11. University Directory  12. Essential Reading */}
+      {countryHeroMeta && studyCountry && studyCountrySlug && countrySummary && countryParts ? (
+        <>
+          {aboutData && <CountryAboutSection country={studyCountry} data={aboutData} />}
 
-      {/* Page Content */}
-      <RichHtml html={processedBody} />
+          <CountryAdvantagesSection country={studyCountry} countrySlug={studyCountrySlug} />
+
+          <CountrySummarySection
+            country={studyCountry}
+            countrySlug={studyCountrySlug}
+            variant="guide"
+            facts={countrySummary.facts}
+            feesHeading={countrySummary.feesHeading}
+            feeRows={countrySummary.feeRows}
+            showFacts
+            showFees={false}
+            showFooterCta={false}
+          />
+
+          <CountrySummarySection
+            country={studyCountry}
+            countrySlug={studyCountrySlug}
+            variant="guide"
+            facts={countrySummary.facts}
+            feesHeading={countrySummary.feesHeading}
+            feeRows={countrySummary.feeRows}
+            showFacts={false}
+            showFees
+            showFooterCta
+          />
+
+          {studyCountrySlug === 'russia' ? (
+            <CountryEligibilitySection
+              country={studyCountry}
+              cards={RUSSIA_ELIGIBILITY_CARDS}
+            />
+          ) : studyCountrySlug === 'vietnam' ? (
+            <CountryEligibilitySection
+              country={studyCountry}
+              cards={VIETNAM_ELIGIBILITY_CARDS}
+            />
+          ) : (
+            countryParts.eligibilityHtml && (
+              <div className="am-country-body">
+                <RichHtml html={countryParts.eligibilityHtml} prioritizeFirstImage={false} />
+              </div>
+            )
+          )}
+
+          {countryParts.universitiesHtml && (
+            <div className="am-country-body">
+              <RichHtml html={countryParts.universitiesHtml} prioritizeFirstImage={false} />
+            </div>
+          )}
+
+          <CountryAdmissionSection country={studyCountry} countrySlug={studyCountrySlug} />
+
+          <CountrySyllabusSection country={studyCountry} countrySlug={studyCountrySlug} />
+
+          {safetyData && <CountrySafetySection country={studyCountry} data={safetyData} />}
+
+          {countryParts.validityHtml && (
+            <div className="am-country-body">
+              <RichHtml html={countryParts.validityHtml} prioritizeFirstImage={false} />
+            </div>
+          )}
+
+          <CountryLoanSection
+            country={studyCountry}
+            scholarshipNote={countryHeroMeta.scholarshipNote}
+          />
+
+          <CountryFaqSection
+            country={studyCountry}
+            countrySlug={studyCountrySlug}
+            faqs={faqs}
+          />
+        </>
+      ) : (
+        <RichHtml html={rawProcessedBody} prioritizeFirstImage />
+      )}
 
       {/* Generated sibling links, so every university (including ones added
           after the scraped "related posts" lists were frozen) is reachable. */}

@@ -1,32 +1,33 @@
+import Link from "next/link";
 import { getAllGuides } from "@/lib/guides";
 
 // Contextual links from country and university pages to the /blog/ guides.
-// The guides answer the questions every MBBS-abroad decision depends on
-// (is the degree valid in India, NEET, total cost), but before this they were
-// linked only from the /blog/ index and each other (4–11 internal links),
-// and Google had not discovered them. Rendered from data/guides, so a new
-// guide is linked automatically.
 export default function GuideLinks({ country }: { country?: string }) {
   const guides = getAllGuides();
   if (guides.length === 0) return null;
 
+  const heading = country
+    ? `Before you choose a university in ${country}`
+    : "Before you choose a university";
+
   return (
-    <nav
-      aria-label="MBBS abroad guides"
-      style={{ maxWidth: 1140, margin: "0 auto 40px", padding: "0 20px", fontFamily: "Roboto, sans-serif" }}
-    >
-      <h2 style={{ fontSize: 22, marginBottom: 12 }}>
-        {country ? `Before you choose a university in ${country}` : "Before you choose a university"}
-      </h2>
-      <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.8 }}>
-        {guides.map((g) => (
-          <li key={g.slug}>
-            <a href={`/blog/${g.slug}/`} style={{ color: "#DE8017", fontWeight: 600 }}>
-              {g.h1}
-            </a>
-          </li>
-        ))}
-      </ul>
+    <nav className="am-guides-strip" aria-label="MBBS abroad guides">
+      <div className="am-guides-strip__inner">
+        <p className="am-guides-strip__eyebrow">Essential Reading</p>
+        <h2 className="am-guides-strip__title">{heading}</h2>
+        <ul className="am-guides-strip__grid">
+          {guides.map((g) => (
+            <li key={g.slug}>
+              <Link href={`/blog/${g.slug}/`} className="am-guides-strip__link">
+                <span className="am-guides-strip__text">{g.h1}</span>
+                <span className="am-guides-strip__meta">
+                  Read guide <span aria-hidden="true">&rarr;</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }

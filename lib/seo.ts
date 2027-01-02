@@ -13,6 +13,7 @@ export const PERSON_ID = "https://atlasmentor.com/dr-jitesh-kumar/#person";
 export const SOCIAL_PROFILES = [
   "https://www.instagram.com/atlasmentors/",
   "https://www.youtube.com/@Atlasmentor",
+  "https://www.facebook.com/atlasmentors/",
 ];
 export const DEFAULT_OG_IMAGE = "/wp-content/uploads/2024/07/MBBS-Dream-With-Atlas-Mentor.jpg";
 

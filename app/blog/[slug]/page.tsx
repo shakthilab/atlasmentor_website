@@ -1,7 +1,5 @@
 import fs from "fs";
 import path from "path";
-import Image from "next/image";
-import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -189,7 +187,6 @@ export default async function GuidePage({ params }: PageProps) {
     ...(guide.faqs.length ? [{ id: "faqs", label: "FAQs" }] : []),
   ];
   const updated = guide.dateModified !== guide.datePublished;
-  const profilePath = CONTENT_REVIEWER.bioUrl.replace(SITE_URL, "");
 
   return (
     <main className="ae">
@@ -212,25 +209,6 @@ export default async function GuidePage({ params }: PageProps) {
           <p className="ae-lede">{guide.lede}</p>
 
           <div className="ae-meta">
-            <div className="ae-byline">
-              <Image
-                className="ae-byline-photo"
-                src={CONTENT_REVIEWER.image}
-                width={48}
-                height={48}
-                alt=""
-                sizes="48px"
-                loading="eager"
-              />
-              <div className="ae-byline-text">
-                <p className="ae-byline-name">
-                  Reviewed by <Link href={profilePath}>{CONTENT_REVIEWER.name}</Link>
-                </p>
-                <p className="ae-byline-sub">
-                  <span>{CONTENT_REVIEWER.jobTitle}</span>
-                </p>
-              </div>
-            </div>
             <dl className="ae-facts">
               <div>
                 <dt>Published</dt>

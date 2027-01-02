@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import Link from "next/link";
 import { COUNTRY_SLUGS, parseUniversityTitle } from "@/lib/seo";
 
 interface UniversityEntry {
@@ -11,10 +12,7 @@ interface UniversityEntry {
 let cached: UniversityEntry[] | null = null;
 
 // Every university page under data/pages, derived from its title, so newly
-// added universities are linked automatically. Previously the only links
-// between university pages came from frozen, scraped WordPress "recent posts"
-// lists, so universities added later (Siberian, Tver, Ural) had just one
-// inbound internal link each.
+// added universities are linked automatically.
 export function getAllUniversities(): UniversityEntry[] {
   if (cached) return cached;
   const dir = path.join(process.cwd(), "data/pages");
@@ -47,59 +45,58 @@ export default function UniversityLinks({
 
   const headingText = heading || `Similar Medical Universities in ${country}`;
 
-  // A content section, not <nav>: these are editorial "compare with" links
-  // for the reader, part of the page's main content, not site navigation.
   return (
-    <section
-      aria-label={headingText}
-      style={{ maxWidth: 1140, margin: "40px auto", padding: "0 20px", fontFamily: "Roboto, sans-serif" }}
-    >
-      {items.length > 0 && (
-        <>
-          <h2 style={{ fontSize: 24, marginBottom: 12 }}>{headingText}</h2>
-          {excludeSlug && (
-            <p style={{ margin: "0 0 16px", fontSize: 16, lineHeight: 1.6 }}>
-              Comparing options in {country}? Each of these pages covers fees, eligibility and the
-              admission process, so you can weigh them side by side.
-            </p>
-          )}
-          <ul
-            style={{
-              listStyle: "none",
-              padding: 0,
-              margin: 0,
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-              gap: "10px 24px",
-            }}
-          >
-            {items.map((u) => (
-              <li key={u.slug}>
-                <a href={`/${u.slug}/`} style={{ color: "#DE8017", fontWeight: 600, textDecoration: "none" }}>
-                  {u.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {showGuideLinks && (
-        // University pages otherwise reach their country guide only through a
-        // "# Russia" tag button. A descriptive in-text link tells search
-        // engines which page answers "MBBS in <country>" (the guide) and which
-        // lists the universities (the hub), so the two stop competing.
-        <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.6 }}>
-          New to studying medicine in {country}? Read our complete guide to{" "}
-          <a href={`/study-mbbs-in-${countrySlug}-for-indian-students/`} style={{ color: "#DE8017", fontWeight: 600 }}>
-            MBBS in {country} for Indian students
-          </a>{" "}
-          or see the{" "}
-          <a href={`/mbbs-university/${countrySlug}/`} style={{ color: "#DE8017", fontWeight: 600 }}>
-            full list of MBBS universities in {country}
-          </a>
-          .
-        </p>
-      )}
+    <section className="am-dir" aria-label={headingText}>
+      <div className="am-dir__inner">
+        {items.length > 0 && (
+          <>
+            <div className="am-dir__header">
+              <div>
+                <p className="am-dir__eyebrow">University Directory</p>
+                <h2 className="am-dir__title">{headingText}</h2>
+              </div>
+              <span className="am-dir__count">
+                {items.length} {items.length === 1 ? "institution" : "institutions"}
+              </span>
+            </div>
+
+            {excludeSlug && (
+              <p className="am-dir__lead">
+                Comparing options in {country}? Each university page outlines
+                fees, eligibility, and admission steps so you can evaluate them
+                side by side.
+              </p>
+            )}
+
+            <ul className="am-dir__grid">
+              {items.map((u) => (
+                <li key={u.slug} className="am-dir__item">
+                  <Link href={`/${u.slug}/`} className="am-dir__link">
+                    <span>{u.name}</span>
+                    <span className="am-dir__arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {showGuideLinks && (
+          <p className="am-dir__note">
+            New to studying medicine in {country}? Read our complete guide to{" "}
+            <Link href={`/study-mbbs-in-${countrySlug}-for-indian-students/`}>
+              MBBS in {country} for Indian students
+            </Link>{" "}
+            or browse the{" "}
+            <Link href={`/mbbs-university/${countrySlug}/`}>
+              full list of MBBS universities in {country}
+            </Link>
+            .
+          </p>
+        )}
+      </div>
     </section>
   );
 }

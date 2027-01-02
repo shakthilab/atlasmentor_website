@@ -709,59 +709,7 @@
 
 /* --- FAQ accordion (component 9) -------------------------------------- */
 .ae .ae-faq { margin-top: 72px; }
-.ae .ae-faq-list { border-top: 1px solid var(--ae-line); }
-.ae .ae-faq-item { border-bottom: 1px solid var(--ae-line); }
-.ae .ae-faq-item summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 20px 0;
-  list-style: none;
-  cursor: pointer;
-}
-.ae .ae-faq-item summary::-webkit-details-marker { display: none; }
-.ae .ae-faq-q {
-  font-family: var(--ae-display);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.45;
-  color: var(--ae-navy);
-}
-.ae .ae-faq-item summary:hover .ae-faq-q { color: var(--ae-orange-ink); }
-.ae .ae-faq-icon {
-  position: relative;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  margin-top: -1px;
-  border: 1px solid var(--ae-line-strong);
-  border-radius: 50%;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-.ae .ae-faq-icon::before,
-.ae .ae-faq-icon::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 10px;
-  height: 1.5px;
-  background: var(--ae-navy);
-  transform: translate(-50%, -50%);
-  transition: transform 0.2s ease;
-}
-.ae .ae-faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
-.ae .ae-faq-item[open] .ae-faq-icon { background: var(--ae-navy); border-color: var(--ae-navy); }
-.ae .ae-faq-item[open] .ae-faq-icon::before,
-.ae .ae-faq-item[open] .ae-faq-icon::after { background: #fff; }
-.ae .ae-faq-item[open] .ae-faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); }
-.ae .ae-faq-a { padding: 0 48px 22px 0; }
-.ae .ae-faq-a p { font-size: 1rem; line-height: 1.7; color: var(--ae-text); }
-@media (prefers-reduced-motion: no-preference) {
-  .ae .ae-faq-item[open] .ae-faq-a { animation: ae-fade 0.22s ease-out; }
-}
-@keyframes ae-fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.ae .ae-faq-list { margin-top: 24px; } /* cards: "FAQ cards" in app/globals.css */
 
 /* --- Related resource links (component 8) ----------------------------- */
 .ae .ae-resources { margin-top: 56px; }

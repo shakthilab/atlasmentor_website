@@ -10,12 +10,20 @@ import {
   COUNTRY_NAMES,
   extractAccordionFAQs,
   faqPageSchema,
+  feeTableItemListSchema,
   type BreadcrumbItem,
 } from '@/lib/seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import CountryHero from '@/components/CountryHero';
+import CountrySummarySection from '@/components/CountrySummarySection';
 import RichHtml from '@/components/RichHtml';
 import GuideLinks from '@/components/GuideLinks';
-import UniversityLinks from '@/components/UniversityLinks';
+import UniversityLinks, { getAllUniversities } from '@/components/UniversityLinks';
+import {
+  getCountryHeroMeta,
+  getCountryQuickFactsAndFees,
+  splitLegacyCountryHero,
+} from '@/lib/countries';
 
 const GLOBAL_STYLES = [
   "/wp-content/plugins/metronet-profile-picture/dist/blocks.style.build.css",
@@ -119,21 +127,29 @@ export default async function CountryPage({ params }: CountryProps) {
   const pageStyles = (data.stylesheets || []).filter(
     (href: string) => !GLOBAL_STYLES.includes(href)
   );
-  // Preload the hero's CSS background (the LCP element) so the browser
-  // fetches it immediately instead of after the stylesheets are parsed.
-  const heroBg = findHeroBackground(data.body, data.stylesheets || []);
-  if (heroBg) preload(heroBg, { as: 'image', fetchPriority: 'high' });
+  const countryHeroMeta = getCountryHeroMeta(country);
 
+  // Preload the legacy hero's CSS background only on pages that don't use
+  // the new CountryHero <Image preload /> (avoids double-preloading LCP images).
+  if (!countryHeroMeta) {
+    const heroBg = findHeroBackground(data.body, data.stylesheets || []);
+    if (heroBg) preload(heroBg, { as: 'image', fetchPriority: 'high' });
+  }
 
   // Process paths in body content
-  const processedBody = data.body
+  const rawProcessedBody = data.body
     .replace(/(?:\.\.\/)+wp-content\//g, '/wp-content/')
     .replace(/(?:\.\.\/)+wp-includes\//g, '/wp-includes/')
     .replace(/https:\/\/atlasmentor\.com\/wp-content\//g, '/wp-content/')
     .replace(/https:\/\/atlasmentor\.com\/wp-includes\//g, '/wp-includes/');
 
+  const processedBody = countryHeroMeta
+    ? splitLegacyCountryHero(rawProcessedBody, 'hub').bodyHtml
+    : rawProcessedBody;
+
   const canonical = data.canonical || `${SITE_URL}/mbbs-university/${country}/`;
   const countryName = COUNTRY_NAMES[country] || country;
+  const universityCount = getAllUniversities().filter((u) => u.country === countryName).length;
   const breadcrumbItems: BreadcrumbItem[] = [
     { name: 'Home', url: `${SITE_URL}/` },
     { name: 'MBBS Abroad', url: `${SITE_URL}/mbbs-abroad/` },
@@ -141,10 +157,30 @@ export default async function CountryPage({ params }: CountryProps) {
   ];
 
   const faqSchema = faqPageSchema(extractAccordionFAQs(data.body));
+  const countrySummary = countryHeroMeta ? getCountryQuickFactsAndFees(country) : null;
+  const feeListSchema = countrySummary
+    ? feeTableItemListSchema(
+        countrySummary.feeRows.map((r) => ({
+          name: r.name,
+          url: `${SITE_URL}${r.url}`,
+          fee: r.fee,
+        })),
+        `MBBS Universities in ${countryName} by Fee`
+      )
+    : null;
 
   return (
     <main>
-      <Breadcrumbs items={breadcrumbItems} />
+      {countryHeroMeta ? (
+        <CountryHero
+          meta={countryHeroMeta}
+          variant="hub"
+          breadcrumbs={breadcrumbItems}
+          universityCount={universityCount}
+        />
+      ) : (
+        <Breadcrumbs items={breadcrumbItems} />
+      )}
 
       {/* Page specific stylesheets hoisted to head with precedence for React resource management */}
       {pageStyles.map((href: string) => (
@@ -162,9 +198,26 @@ export default async function CountryPage({ params }: CountryProps) {
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
       )}
+      {feeListSchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: feeListSchema }} />
+      )}
+
+      {/* Professional Quick Facts & standardized 2027 Fee Comparison */}
+      {countryHeroMeta && countrySummary && (
+        <CountrySummarySection
+          country={countryName}
+          countrySlug={country}
+          variant="hub"
+          facts={countrySummary.facts}
+          feesHeading={countrySummary.feesHeading}
+          feeRows={countrySummary.feeRows}
+        />
+      )}
 
       {/* Page Content */}
-      <RichHtml html={processedBody} />
+      <div className={countryHeroMeta ? "am-country-body" : undefined}>
+        <RichHtml html={processedBody} prioritizeFirstImage={!countryHeroMeta} />
+      </div>
 
       {/* Complete, generated list — the hub's own cards predate several
           university pages (e.g. Siberian, Tver, Ural in Russia). */}

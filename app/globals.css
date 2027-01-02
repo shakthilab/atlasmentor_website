@@ -1,52 +1,67 @@
 
-/* WordPress "Additional CSS" (wp-custom-css) — FAQ accordion title color and card layout */
-.single-post span.ekit-accordion-title,
-span.ekit-accordion-title,
-.ekit-accordion-title,
-.elementskit-accordion .elementskit-card-header .ekit-accordion-title,
-.elementskit-accordion .elementskit-card-header a.elementskit-btn-link {
-  color: #DE8017 !important;
-  font-weight: 700 !important;
+/* FAQ cards (components/FaqItem.tsx): the home page design, used by every FAQ
+   on the site. Own class names, so no page's legacy Elementor CSS can change
+   them. The two-class selectors outrank the theme's "h3" and "p" rules. */
+.am-faq-item {
+  margin: 0 0 12px;
+  border: 1px solid #c5d0e6;
+  border-radius: 2px;
+  background: #fff;
 }
-
-.elementskit-accordion .elementskit-card {
-  border: 1px solid #c5d0e6 !important;
-  margin-bottom: 12px !important;
-  border-radius: 2px !important;
-  background-color: #ffffff !important;
+.am-faq-item[open] {
+  border-color: #667cb0;
 }
-
-.elementskit-accordion .elementskit-card[open] {
-  border: 1px solid #667cb0 !important;
-}
-
-/* FAQ accordions render as native <details>/<summary> (components/RichHtml.tsx):
-   every answer is in the server HTML and opens without JavaScript. */
-.elementskit-accordion summary.elementskit-card-header {
+.am-faq-item > summary {
   display: block;
+  padding: 20px 30px 20px 26px;
   list-style: none;
   cursor: pointer;
 }
-.elementskit-accordion summary.elementskit-card-header::-webkit-details-marker {
+.am-faq-item > summary::-webkit-details-marker {
   display: none;
 }
-.elementskit-accordion summary.elementskit-card-header > .elementskit-btn-link {
-  display: flex;
-  align-items: center;
-}
-.elementskit-accordion summary.elementskit-card-header:focus-visible {
+.am-faq-item > summary:focus-visible {
   outline: 2px solid #667cb0;
   outline-offset: 2px;
 }
-/* Plus icon when closed, minus when open (replaces ElementsKit's
-   aria-expanded-driven icon swap). */
-.elementskit-accordion .elementskit-card:not([open]) .ekit_accordion_active_icon,
-.elementskit-accordion .elementskit-card[open] .ekit_accordion_normal_icon {
-  display: none !important;
+.am-faq-item .am-faq-q {
+  margin: 0;
+  padding: 0;
+  font-family: Raleway, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  color: #de8017;
 }
-.elementskit-accordion .elementskit-card:not([open]) .ekit_accordion_normal_icon,
-.elementskit-accordion .elementskit-card[open] .ekit_accordion_active_icon {
-  display: inline-block !important;
+.am-faq-item .am-faq-a {
+  padding: 0 20px 20px;
+}
+.am-faq-item .am-faq-a,
+.am-faq-item .am-faq-a p {
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #727272;
+}
+.am-faq-item .am-faq-a p {
+  margin: 0 0 1em;
+}
+.am-faq-item .am-faq-a p:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 1024px) {
+  .am-faq-item .am-faq-a,
+  .am-faq-item .am-faq-a p { font-size: 15px; }
+}
+@media (max-width: 767px) {
+  .am-faq-item > summary { padding: 15px 25px 15px 21px; }
+  .am-faq-item .am-faq-q { font-size: 16px; }
+  .am-faq-item .am-faq-a { padding: 15px; }
+  .am-faq-item .am-faq-a,
+  .am-faq-item .am-faq-a p { font-size: 14px; }
 }
 
 /* FAQ Alignment and Spacing for Detail Pages */
@@ -333,3 +348,3753 @@ html:not(.js) .elementor-invisible {
 .am-guide-cta h2 { color: #fff; border: 0; padding: 0; margin: 0 0 8px; }
 .am-guide-cta a { display: inline-block; margin-top: 8px; background: #DE8017; color: #fff; padding: 10px 22px; border-radius: 6px; font-weight: 600; text-decoration: none; }
 @media (max-width: 600px) { .am-guide h1 { font-size: 1.6rem; } }
+
+/* Ensure every custom country section shares one exact box-sizing & 1200px content rail */
+.am-country-hero,
+.am-country-hero__inner,
+.am-summary,
+.am-summary__inner,
+.am-loan,
+.am-loan__inner,
+.am-faq,
+.am-faq__inner,
+.am-elig,
+.am-elig__inner,
+.am-safety,
+.am-safety__inner,
+.am-adm,
+.am-adm__inner,
+.am-syl,
+.am-syl__inner,
+.am-about,
+.am-about__inner,
+.am-adv,
+.am-adv__inner,
+.am-dir,
+.am-dir__inner,
+.am-guides-strip,
+.am-guides-strip__inner {
+  box-sizing: border-box;
+}
+
+/* Align legacy Elementor sections inside all 7 country pages to the same 1200px content rail */
+.am-country-body .elementor-top-section {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
+
+.am-country-body .elementor-top-section > .elementor-container {
+  max-width: 1220px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.am-country-body .elementor-top-section > .elementor-container.elementor-column-gap-no {
+  max-width: 1200px !important;
+}
+
+/* Align injected Validity / NEET / Scholarships / Challenges blocks (.am-added)
+   to the exact same 1200px content rail on all 7 countries (was inline 1140px). */
+.am-country-body .am-added {
+  box-sizing: border-box !important;
+  max-width: 1240px !important;
+  margin: 48px auto !important;
+  padding: 0 20px !important;
+  font-family: Roboto, sans-serif;
+  color: #374151;
+  line-height: 1.65;
+}
+
+.am-country-body .am-added h2 {
+  margin: 0 0 18px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.am-country-body .am-added h3 {
+  margin: 22px 0 8px;
+  color: #111827 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.am-country-body .am-added p {
+  margin: 0 0 10px;
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.am-country-body .am-added ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.am-country-body .am-added a {
+  color: #00267c !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Tighten vertical padding on legacy Elementor intro sections (Study MBBS in <Country>)
+   and 3-card benefit rows across all 7 countries to remove the huge 7em/5em dead gaps. */
+.am-country-body :is(.elementor-element-fc22b7a, .elementor-element-e74691c, .elementor-element-b8a07a7, .elementor-element-f23c2b7, .elementor-element-ffc73e9, .elementor-element-b8bcbb9, .elementor-element-1f76510) {
+  padding-top: 28px !important;
+  padding-bottom: 28px !important;
+}
+
+.am-country-body :is(.elementor-element-e336148, .elementor-element-06a96ef, .elementor-element-3cdadf2, .elementor-element-9d1bed4, .elementor-element-2622350, .elementor-element-f7507df, .elementor-element-eaf203f) {
+  padding-top: 32px !important;
+  padding-bottom: 32px !important;
+}
+
+/* Consistent top & bottom breathing space on Eligibility across all 7 countries
+   (Elementor's 5 legacy sections had padding-top: 0, touching #fee-structure). */
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) {
+  padding-top: 64px !important;
+  padding-bottom: 64px !important;
+}
+
+/* Left-align the Eligibility header & boxed "ELIGIBILITY" pill on all 7 countries
+   to match Student Safety, About Country, and Loan on the 1200px rail. */
+.am-country-body :is(.elementor-element-2570bf9, .elementor-element-33b641e, .elementor-element-3cf96d9, .elementor-element-f9b9acf, .elementor-element-99d2bf5) > .elementor-container {
+  max-width: 1200px !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+.am-country-body :is(.elementor-element-9319ae8, .elementor-element-a2b139a, .elementor-element-23234f4, .elementor-element-a8a4b1d, .elementor-element-7f0bdd1) > .elementor-widget-wrap {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  padding-left: 0 !important;
+  text-align: left !important;
+}
+
+.am-country-body :is(.elementor-element-2570bf9, .elementor-element-33b641e, .elementor-element-3cf96d9, .elementor-element-f9b9acf, .elementor-element-99d2bf5) :is(.elementor-widget-heading, .elementor-widget-text-editor) {
+  text-align: left !important;
+}
+
+.am-country-body :is(.elementor-element-51bb2bc, .elementor-element-f64176c, .elementor-element-311d685, .elementor-element-c2b67f2, .elementor-element-038879c) {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  align-self: flex-start !important;
+}
+
+/* Make every Eligibility card in each row the exact same height & aligned top/bottom
+   across Uzbekistan, Georgia, Kazakhstan, Kyrgyzstan, and Moldova (overrides Elementor's
+   `align-items: center` and `ekit-equal-height-disable`). */
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-inner-section:not(:first-of-type) > .elementor-container {
+  align-items: stretch !important;
+}
+
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-inner-section:not(:first-of-type) > .elementor-container > .elementor-column {
+  display: flex !important;
+}
+
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-inner-section:not(:first-of-type) .elementor-element-populated {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-widget-elementskit-icon-box,
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-widget-elementskit-icon-box > .elementor-widget-container,
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-widget-elementskit-icon-box .ekit-wid-con,
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-widget-elementskit-icon-box .elementskit-infobox {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) .elementor-widget-elementskit-icon-box .elementskit-infobox {
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+
+/* Give the Advantages section clean top breathing space now that Safety is a separate band,
+   and remove Elementor's stray 4em left / 7em top column padding so it aligns straight with Student Safety. */
+.am-country-body .elementor-element-35b9fda,
+.am-country-body .elementor-element-8165ddc,
+.am-country-body .elementor-element-932fd20,
+.am-country-body .elementor-element-46e771d,
+.am-country-body .elementor-element-e2f69e6,
+.am-country-body .elementor-element-4531d3a {
+  padding-top: 44px !important;
+  padding-bottom: 44px !important;
+}
+
+.am-country-body .elementor-element-a962452 > .elementor-element-populated,
+.am-country-body .elementor-element-e36031d > .elementor-element-populated,
+.am-country-body .elementor-element-c6ffaca > .elementor-element-populated,
+.am-country-body .elementor-element-fbe16c1 > .elementor-element-populated,
+.am-country-body .elementor-element-fae9f1f > .elementor-element-populated,
+.am-country-body .elementor-element-a66ec2d > .elementor-element-populated {
+  padding: 0 !important;
+}
+
+/* Zero outer edge padding inside Advantages container so left/right edges match the 1200px rail pixel-for-pixel */
+.am-country-body .elementor-element-35b9fda > .elementor-container,
+.am-country-body .elementor-element-8165ddc > .elementor-container,
+.am-country-body .elementor-element-932fd20 > .elementor-container,
+.am-country-body .elementor-element-46e771d > .elementor-container,
+.am-country-body .elementor-element-e2f69e6 > .elementor-container,
+.am-country-body .elementor-element-4531d3a > .elementor-container {
+  max-width: 1200px !important;
+}
+
+.am-country-body :is(.elementor-element-35b9fda, .elementor-element-8165ddc, .elementor-element-932fd20, .elementor-element-46e771d, .elementor-element-e2f69e6, .elementor-element-4531d3a) .elementor-inner-section .elementor-container > .elementor-column:first-child > .elementor-element-populated {
+  padding-left: 0 !important;
+}
+
+.am-country-body :is(.elementor-element-35b9fda, .elementor-element-8165ddc, .elementor-element-932fd20, .elementor-element-46e771d, .elementor-element-e2f69e6, .elementor-element-4531d3a) .elementor-inner-section .elementor-container > .elementor-column:last-child > .elementor-element-populated {
+  padding-right: 0 !important;
+}
+
+/* Seamless spacing when Quick Facts and Fee Structure render as adjacent bands */
+#quick-facts.am-summary {
+  border-bottom: none;
+  padding-bottom: 12px;
+}
+
+#fee-structure.am-summary {
+  padding-top: 12px;
+}
+
+/* Minimal, formal 2-column Advantages section across all 7 countries (components/CountryAdvantagesSection.tsx) */
+.am-adv {
+  background: #f8fafd;
+  border-top: 1px solid #e6ebf2;
+  border-bottom: 1px solid #e6ebf2;
+  padding: 56px 20px;
+  font-family: Roboto, sans-serif;
+  color: #374151;
+}
+
+.am-adv__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-adv__eyebrow {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #00267c;
+  background: #ffffff;
+}
+
+.am-adv__title {
+  margin: 0 0 12px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.am-adv__lead {
+  margin: 0 0 28px;
+  max-width: 100%;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #4b5563;
+}
+
+.am-adv__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 22px;
+}
+
+.am-adv__card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid #dce4f1;
+  border-radius: 6px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.am-adv__card:hover {
+  border-color: #b5c6e0;
+}
+
+.am-adv__grid > .am-adv__card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.am-adv__num {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #eef3fb;
+  color: #00267c;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.am-adv__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.am-adv__item-title {
+  margin: 0 0 6px;
+  color: #0f172a !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.am-adv__item-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: #475569;
+}
+
+@media (max-width: 767px) {
+  .am-adv {
+    padding: 40px 16px;
+  }
+  .am-adv__grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .am-adv__card {
+    padding: 16px;
+    gap: 14px;
+  }
+  .am-adv__num {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Unified SEO- and GEO-friendly country hero banner (components/CountryHero.tsx) */
+.am-country-hero {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-color: #00267c;
+  color: #ffffff;
+}
+
+.am-country-hero__bg {
+  object-fit: cover;
+  object-position: 68% center;
+  z-index: 0;
+}
+
+.am-country-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(102, 124, 176, 0.94) 0%,
+    rgba(56, 86, 152, 0.86) 38%,
+    rgba(0, 38, 124, 0.56) 72%,
+    rgba(0, 38, 124, 0.42) 100%
+  );
+}
+
+.am-country-hero__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 64px 20px 56px;
+}
+
+.am-country-hero__content {
+  max-width: 640px;
+}
+
+.am-country-hero__eyebrow {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f3f6ff;
+  font-family: Raleway, Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.am-country-hero__title {
+  margin: 0 0 14px;
+  color: #ffffff !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(2rem, 4vw, 3.05rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-transform: none !important;
+  text-wrap: balance;
+}
+
+.am-country-hero__summary {
+  margin: 0 0 18px;
+  max-width: 56ch;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: Roboto, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.am-country-hero__chips {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.am-country-hero__chip {
+  padding: 5px 11px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.am-country-hero__breadcrumb {
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(0, 22, 74, 0.35);
+  padding: 6px 12px;
+  border-radius: 3px;
+}
+
+.am-country-hero__breadcrumb ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  font-family: Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.am-country-hero__breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.am-country-hero .am-country-hero__breadcrumb a,
+.am-country-hero .am-country-hero__breadcrumb a:visited {
+  color: #ffffff !important;
+  text-decoration: none;
+}
+
+.am-country-hero .am-country-hero__breadcrumb a:hover,
+.am-country-hero .am-country-hero__breadcrumb a:focus-visible {
+  color: #ffd099 !important;
+  text-decoration: underline;
+}
+
+.am-country-hero__sep {
+  margin: 0 7px;
+  color: #ffffff !important;
+  font-weight: 400;
+}
+
+/* Professional Quick Facts & MBBS Fee Comparison (components/CountrySummarySection.tsx) */
+.am-summary {
+  background: #f4f7fc;
+  border-bottom: 1px solid #e2e8f4;
+  padding: 32px 20px 36px;
+  font-family: Roboto, sans-serif;
+  color: #2b2f36;
+}
+
+.am-summary__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.am-summary__card {
+  background: #ffffff;
+  border: 1px solid #dce4f1;
+  border-radius: 8px;
+  padding: 28px 32px;
+  box-shadow: 0 4px 16px rgba(0, 38, 124, 0.05);
+}
+
+.am-summary__card--facts {
+  border-top: 4px solid #00267c;
+}
+
+.am-summary__card--fees {
+  border-top: 4px solid #de8017;
+}
+
+.am-summary__card-head {
+  margin-bottom: 20px;
+}
+
+.am-summary__card-head--row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.am-summary__eyebrow {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: #eef3fb;
+  border: 1px solid #cfdcf2;
+  color: #00267c;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.am-summary__eyebrow--amber {
+  background: #fff5e8;
+  border-color: #f3d2a8;
+  color: #b45d05;
+}
+
+.am-summary__title {
+  margin: 0;
+  color: #111827 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+.am-summary__subtitle {
+  margin: 10px 0 0;
+  max-width: 100%;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #4b5563;
+}
+
+.am-summary__freshness {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #00267c;
+}
+
+.am-summary__caption {
+  caption-side: top;
+  text-align: left;
+  padding: 12px 16px;
+  background: #f8fafd;
+  border-bottom: 1px solid #dce4f1;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.am-summary__count {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #00267c;
+  color: #ffffff;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.am-summary__facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-summary__fact-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid #edf1f7;
+  align-items: baseline;
+}
+
+.am-summary__fact-row:last-child {
+  padding-bottom: 2px;
+}
+
+.am-summary__fact-row dt {
+  color: #00267c;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.am-summary__fact-row dd {
+  margin: 0;
+  color: #374151;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.am-summary__inline-link {
+  color: #00267c !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.am-summary__inline-link:hover {
+  color: #de8017 !important;
+}
+
+.am-summary__table-wrap {
+  border: 1px solid #dce4f1;
+  border-radius: 6px;
+}
+
+.am-summary__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 0.94rem;
+}
+
+.am-summary__table thead th {
+  background: #00267c;
+  color: #ffffff;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 2px solid #001c5c;
+  white-space: nowrap;
+}
+
+.am-summary__table tbody tr {
+  border-bottom: 1px solid #e7edf6;
+  transition: background-color 0.15s ease;
+}
+
+.am-summary__table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.am-summary__table tbody tr:nth-child(even) {
+  background: #f8fafd;
+}
+
+.am-summary__table tbody tr:hover {
+  background: #eef3fb;
+}
+
+.am-summary__table tbody td {
+  padding: 13px 16px;
+  vertical-align: middle;
+  line-height: 1.45;
+  color: #374151;
+}
+
+.am-summary__col-name a {
+  color: #00267c !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.am-summary__col-name a:hover,
+.am-summary__col-name a:focus-visible {
+  color: #de8017 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.am-summary__col-est {
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+  color: #4b5563;
+  white-space: nowrap;
+  width: 130px;
+}
+
+.am-summary__col-fee {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: 220px;
+}
+
+.am-summary__fee-val {
+  color: #111827;
+  font-weight: 700;
+}
+
+.am-summary__fee-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #d5dde9;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.am-summary__footer-cta {
+  background: #ffffff;
+  border: 1px solid #dce4f1;
+  border-left: 4px solid #00267c;
+  border-radius: 6px;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.am-summary__footer-cta p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #374151;
+}
+
+.am-summary__cta-btn,
+.am-summary__cta-btn:visited {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 11px 20px;
+  border-radius: 4px;
+  background: #de8017;
+  color: #ffffff !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.am-summary__cta-btn:hover,
+.am-summary__cta-btn:focus-visible {
+  background: #c46c0f;
+  color: #ffffff !important;
+}
+
+/* Russia v2 Quick Facts & Fee Comparison layout matching sample (components/CountrySummarySection.tsx) */
+.am-sum-v2 {
+  background: #f5f8fc;
+  border-bottom: none;
+  padding: 40px 20px 24px;
+}
+
+#quick-facts.am-sum-v2 {
+  padding-top: 44px;
+  padding-bottom: 14px;
+}
+
+#fee-structure.am-sum-v2 {
+  padding-top: 14px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid #e2e8f4;
+}
+
+.am-sum-v2__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.am-sum-v2__pill {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eef4fd;
+  border: 1px solid #cddcf3;
+  color: #0d3274;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* Split Quick Facts Card — 2×2 grid + full-width bottom row matching sample */
+.am-sum-v2__facts-card {
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(13, 50, 116, 0.06);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+}
+
+.am-sum-v2__facts-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 28px 24px 26px;
+  background: linear-gradient(180deg, #eff5ff 0%, #e1ecfc 100%);
+  border-right: 1px solid #d7e2f1;
+  overflow: hidden;
+}
+
+.am-sum-v2__aside-kicker {
+  margin: 0 0 6px;
+  color: #0b1c3c;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.am-sum-v2__aside-title {
+  margin: 0 0 12px;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.55rem, 2.2vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  position: relative;
+  z-index: 1;
+}
+
+.am-sum-v2__aside-note {
+  margin: 0 0 22px;
+  color: #334155;
+  font-family: Roboto, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  max-width: 19ch;
+  position: relative;
+  z-index: 1;
+}
+
+.am-sum-v2__flag-wrap {
+  margin: 4px 0 18px;
+  align-self: center;
+  position: relative;
+  z-index: 1;
+}
+
+.am-sum-v2__flag {
+  width: 108px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.14));
+}
+
+.am-sum-v2__skyline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 176px;
+  height: auto;
+  pointer-events: none;
+}
+
+.am-sum-v2__facts-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.am-sum-v2__fact-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #e7edf6;
+}
+
+.am-sum-v2__fact-cell:nth-child(odd):not(.am-sum-v2__fact-cell--wide) {
+  border-right: 1px solid #e7edf6;
+}
+
+.am-sum-v2__fact-cell--wide {
+  grid-column: 1 / -1;
+  border-bottom: none;
+  border-right: none;
+}
+
+.am-sum-v2__fact-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #eff5fe;
+  border: 1px solid #dde8fa;
+  color: #0d3274;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-sum-v2__fact-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.am-sum-v2__fact-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.am-sum-v2__fact-label {
+  margin: 0 0 4px;
+  color: #0f172a;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.am-sum-v2__fact-desc {
+  margin: 0;
+  color: #334155;
+  font-family: Roboto, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.am-sum-v2__inline-link {
+  color: #0d3274 !important;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(13, 50, 116, 0.35);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.am-sum-v2__inline-link:hover {
+  color: #de8017 !important;
+  border-bottom-color: #de8017;
+}
+
+/* Fee Comparison Card */
+.am-sum-v2__fees-card {
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(13, 50, 116, 0.055);
+  padding: 28px 30px;
+}
+
+.am-sum-v2__fees-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.am-sum-v2__fees-heading-group {
+  min-width: 0;
+  flex: 1;
+}
+
+.am-sum-v2__fees-title {
+  margin: 0 0 8px;
+  color: #0f172a !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.38rem, 2.4vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.am-sum-v2__fees-subtitle {
+  margin: 0;
+  color: #475569;
+  font-family: Roboto, sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.am-sum-v2__freshness {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0d3274;
+}
+
+.am-sum-v2__stat-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #f0f5fd;
+  border: 1px solid #d1dff4;
+}
+
+.am-sum-v2__stat-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0d3274;
+}
+
+.am-sum-v2__stat-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.am-sum-v2__stat-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  font-family: Raleway, Montserrat, sans-serif;
+}
+
+.am-sum-v2__stat-text strong {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.am-sum-v2__stat-text span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.am-sum-v2__table-wrap {
+  border: 1px solid #d7e2f1;
+  border-radius: 10px;
+}
+
+.am-sum-v2__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.am-sum-v2__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-family: Roboto, sans-serif;
+  font-size: 0.94rem;
+}
+
+.am-sum-v2__table thead th {
+  background: #0d3274;
+  color: #ffffff;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 13px 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.am-sum-v2__table tbody tr {
+  border-bottom: 1px solid #e7edf6;
+  transition: background-color 0.15s ease;
+}
+
+.am-sum-v2__table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.am-sum-v2__table tbody tr:nth-child(even) {
+  background: #f6f9fe;
+}
+
+.am-sum-v2__table tbody tr:hover {
+  background: #ebf2fc;
+}
+
+.am-sum-v2__table tbody td {
+  padding: 12px 16px;
+  vertical-align: middle;
+  color: #1e293b;
+  line-height: 1.45;
+}
+
+.am-sum-v2__col-idx {
+  width: 52px;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.am-sum-v2__col-name a {
+  color: #0f172a !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.am-sum-v2__col-name a:hover,
+.am-sum-v2__col-name a:focus-visible {
+  color: #0d3274 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.am-sum-v2__col-est {
+  width: 140px;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.am-sum-v2__col-fee {
+  width: 260px;
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.am-sum-v2__fee-val {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* Russia 9-column detailed fee comparison table */
+.am-sum-v2__table--detailed {
+  font-size: 0.87rem;
+}
+
+.am-sum-v2__table--detailed thead th {
+  font-size: 0.77rem;
+  padding: 12px 10px;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.am-sum-v2__table--detailed tbody td {
+  padding: 11px 10px;
+}
+
+.am-sum-v2__col-name-wide {
+  min-width: 195px;
+}
+
+.am-sum-v2__col-est-sm {
+  width: 78px;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.am-sum-v2__col-city {
+  min-width: 100px;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.am-sum-v2__col-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #1e293b;
+}
+
+.am-sum-v2__subnote {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  font-style: italic;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.am-sum-v2__col-cost {
+  text-align: center !important;
+  white-space: nowrap;
+}
+
+.am-sum-v2__cost-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.am-sum-v2__cost-badge--low {
+  background: #ecfdf3;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.am-sum-v2__cost-badge--low-mod {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+}
+
+.am-sum-v2__cost-badge--mod {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.am-sum-v2__cost-badge--mod-high {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #9f1239;
+}
+
+/* Bottom Callout Bar */
+.am-sum-v2__cta-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 26px;
+  background: linear-gradient(90deg, #eff5ff 0%, #f8fbff 100%);
+  border: 1px solid #d7e2f1;
+  border-radius: 12px;
+}
+
+.am-sum-v2__cta-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.am-sum-v2__cta-icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #e1ecfc;
+  color: #0d3274;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-sum-v2__cta-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.am-sum-v2__cta-title {
+  margin: 0 0 3px;
+  color: #0f172a !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.am-sum-v2__cta-desc {
+  margin: 0;
+  color: #475569;
+  font-family: Roboto, sans-serif;
+  font-size: 0.91rem;
+  line-height: 1.45;
+}
+
+.am-sum-v2__cta-btn,
+.am-sum-v2__cta-btn:visited {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: #0d3274;
+  color: #ffffff !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.18s ease;
+}
+
+.am-sum-v2__cta-btn:hover,
+.am-sum-v2__cta-btn:focus-visible {
+  background: #092455;
+  color: #ffffff !important;
+}
+
+@media (max-width: 960px) {
+  .am-sum-v2__facts-card {
+    grid-template-columns: 1fr;
+  }
+  .am-sum-v2__facts-aside {
+    border-right: none;
+    border-bottom: 1px solid #d7e2f1;
+    padding: 24px 22px 28px;
+  }
+  .am-sum-v2__aside-note {
+    max-width: 100%;
+    margin-bottom: 16px;
+  }
+  .am-sum-v2__skyline {
+    width: 140px;
+  }
+  .am-sum-v2__fees-head {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .am-sum-v2 {
+    padding: 28px 16px 18px;
+  }
+  #quick-facts.am-sum-v2 {
+    padding-top: 32px;
+    padding-bottom: 12px;
+  }
+  #fee-structure.am-sum-v2 {
+    padding-top: 12px;
+    padding-bottom: 36px;
+  }
+  .am-sum-v2__facts-grid {
+    grid-template-columns: 1fr;
+  }
+  .am-sum-v2__fact-cell {
+    padding: 16px;
+    border-right: none !important;
+  }
+  .am-sum-v2__fact-icon {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+  }
+  .am-sum-v2__fees-card {
+    padding: 20px 16px;
+  }
+  .am-sum-v2__col-fee {
+    width: auto;
+  }
+  .am-sum-v2__cta-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px 16px;
+  }
+  .am-sum-v2__cta-btn {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .am-country-body .elementor-top-section {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .am-country-body .am-added {
+    margin: 30px auto !important;
+    padding: 0 16px !important;
+  }
+  .am-country-body :is(.elementor-element-fc22b7a, .elementor-element-e74691c, .elementor-element-b8a07a7, .elementor-element-f23c2b7, .elementor-element-ffc73e9, .elementor-element-b8bcbb9, .elementor-element-1f76510) {
+    padding-top: 28px !important;
+    padding-bottom: 28px !important;
+  }
+  .am-country-body :is(.elementor-element-e336148, .elementor-element-06a96ef, .elementor-element-3cdadf2, .elementor-element-9d1bed4, .elementor-element-2622350, .elementor-element-f7507df, .elementor-element-eaf203f) {
+    padding-top: 28px !important;
+    padding-bottom: 28px !important;
+  }
+  .am-country-body :is(.elementor-element-187ba58, .elementor-element-80afbae, .elementor-element-4960d57, .elementor-element-3eabacf, .elementor-element-583ae1c) {
+    padding-top: 44px !important;
+    padding-bottom: 44px !important;
+  }
+  .am-country-body .elementor-element-35b9fda,
+  .am-country-body .elementor-element-8165ddc,
+  .am-country-body .elementor-element-932fd20,
+  .am-country-body .elementor-element-46e771d,
+  .am-country-body .elementor-element-e2f69e6,
+  .am-country-body .elementor-element-4531d3a {
+    padding-top: 40px !important;
+  }
+  .am-summary {
+    padding: 28px 16px 32px;
+  }
+  .am-summary__card {
+    padding: 20px 18px;
+  }
+  .am-summary__card-head--row {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .am-summary__fact-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 11px 0;
+  }
+  .am-summary__table thead th,
+  .am-summary__table tbody td {
+    padding: 11px 12px;
+  }
+  .am-summary__footer-cta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 18px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .am-country-hero {
+    min-height: 320px;
+  }
+  .am-country-hero__inner {
+    padding: 52px 20px 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .am-country-hero {
+    min-height: 290px;
+  }
+  .am-country-hero__bg {
+    object-position: 78% center;
+  }
+  .am-country-hero__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(102, 124, 176, 0.92) 0%,
+      rgba(48, 76, 144, 0.86) 52%,
+      rgba(0, 38, 124, 0.92) 100%
+    );
+  }
+  .am-country-hero__inner {
+    padding: 40px 16px 34px;
+  }
+  .am-country-hero__summary {
+    font-size: 0.95rem;
+  }
+  .am-country-hero__breadcrumb ol {
+    font-size: 13px;
+  }
+}
+
+/* Unified Education Loan & Scholarships section (components/CountryLoanSection.tsx) */
+.am-loan {
+  background: #ffffff;
+  border-top: 1px solid #eceff4;
+  border-bottom: 1px solid #eceff4;
+  padding: 48px 20px;
+  font-family: Roboto, sans-serif;
+  color: #2b2f36;
+}
+
+.am-loan__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-loan__eyebrow {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 14px;
+  border: 1px solid #4a5568;
+  color: #1f2937;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.am-loan__title {
+  margin: 0 0 16px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.65rem, 3.1vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.am-loan__lead {
+  margin: 0 0 28px;
+  max-width: 100%;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #374151;
+}
+
+.am-loan__lead a {
+  color: #00267c !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.am-loan__table-wrap {
+  margin: 0 0 30px;
+}
+
+.am-loan__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid #dde5f2;
+  font-size: 0.94rem;
+}
+
+.am-loan__caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 10px;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #00267c;
+}
+
+.am-loan__table th,
+.am-loan__table td {
+  padding: 11px 14px;
+  border: 1px solid #e5e9f0;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.am-loan__table th {
+  width: 220px;
+  background: #f4f7fc;
+  color: #00267c;
+  font-weight: 700;
+}
+
+.am-loan__table td {
+  color: #2b2f36;
+}
+
+.am-loan__checklist {
+  list-style: disc;
+  margin: 0 0 34px;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.am-loan__item {
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #2b2f36;
+}
+
+.am-loan__item::marker {
+  color: #de8017;
+}
+
+.am-loan__item strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+.am-loan__scholarships {
+  border-top: 1px solid #e5e9f0;
+  padding-top: 26px;
+  margin-bottom: 28px;
+}
+
+.am-loan__subhead {
+  margin: 0 0 14px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.am-loan__bullets {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 920px;
+  font-size: 0.97rem;
+  line-height: 1.6;
+  color: #374151;
+}
+
+.am-loan__bullets strong {
+  color: #111827;
+}
+
+.am-loan__tip {
+  background: #f4f7fc;
+  border-left: 4px solid #00267c;
+  border-radius: 4px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.am-loan__tip-body p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #1f2937;
+}
+
+.am-loan__tip-body .am-loan__disclaimer {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: #4b5563;
+}
+
+.am-loan .am-loan__cta,
+.am-loan .am-loan__cta:visited {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 11px 20px;
+  border-radius: 4px;
+  background: #de8017;
+  color: #ffffff !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.am-loan .am-loan__cta:hover,
+.am-loan .am-loan__cta:focus-visible {
+  background: #c46c0f;
+  color: #ffffff !important;
+}
+
+@media (max-width: 767px) {
+  .am-loan {
+    padding: 46px 16px;
+  }
+  .am-loan__tip {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+  }
+}
+
+/* Unified 2-column Country FAQ section (components/CountryFaqSection.tsx) */
+.am-faq {
+  background: #ffffff;
+  padding: 52px 20px;
+  font-family: Roboto, sans-serif;
+  color: #3d3d3d;
+}
+
+.am-faq__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.34fr) minmax(0, 0.66fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.am-faq__intro {
+  position: sticky;
+  top: 24px;
+}
+
+.am-faq__eyebrow {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 12px;
+  border: 1px solid #4a5568;
+  color: #1f2937;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.am-faq__title {
+  margin: 0 0 18px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  text-align: left !important;
+}
+
+.am-faq__lead {
+  margin: 0 0 24px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+.am-faq__accent {
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: #27ae60;
+}
+
+.am-faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.am-faq__item {
+  border: 1px solid #c5d0e6;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: border-color 0.2s ease;
+}
+
+.am-faq__item[open] {
+  border-color: #667cb0;
+}
+
+.am-faq__question {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 24px;
+  color: #de8017;
+  font-family: Raleway, Roboto, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.am-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.am-faq__question:focus-visible {
+  outline: 2px solid #667cb0;
+  outline-offset: -2px;
+}
+
+.am-faq__answer {
+  padding: 0 24px 20px;
+}
+
+.am-faq__answer p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: #525866;
+}
+
+@media (max-width: 960px) {
+  .am-faq__inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .am-faq__intro {
+    position: static;
+  }
+}
+
+@media (max-width: 767px) {
+  .am-faq {
+    padding: 48px 16px;
+  }
+  .am-faq__question {
+    padding: 15px 18px;
+    font-size: 0.98rem;
+  }
+  .am-faq__answer {
+    padding: 0 18px 16px;
+  }
+}
+
+/* Russia-matched 4-column animated Eligibility section (components/CountryEligibilitySection.tsx) */
+.am-elig {
+  background: #ffffff;
+  overflow: hidden;
+  padding: 64px 20px 68px;
+}
+
+.am-elig__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-elig__header {
+  max-width: 820px;
+  margin: 0 0 36px;
+  text-align: left;
+}
+
+.am-elig__eyebrow {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 10px 5px;
+  border: 1px solid #727272;
+  color: #161616;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  line-height: 1.2;
+}
+
+.am-elig__title {
+  margin: 0 0 14px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  text-align: left;
+}
+
+.am-elig__lead {
+  margin: 0;
+  color: #000000;
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.am-elig__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.am-elig__grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.am-elig__grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 24px;
+}
+
+.am-elig__card {
+  background: #ffffff;
+  border: 1px solid #dadada;
+  padding: 35px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: border-color 0.25s ease;
+}
+
+.am-elig__card:hover {
+  border-color: #667cb0;
+}
+
+.am-elig__icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #667cb0;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 20px;
+  flex-shrink: 0;
+}
+
+.am-elig__card-title {
+  margin: 0 0 10px;
+  color: #667cb0 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.am-elig__card-text {
+  margin: 0;
+  color: #161616;
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1024px) {
+  .am-elig {
+    padding: 48px 20px 64px;
+  }
+  .am-elig__grid,
+  .am-elig__grid--3,
+  .am-elig__grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .am-elig__card {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .am-elig {
+    padding: 36px 16px 48px;
+  }
+  .am-elig__grid,
+  .am-elig__grid--3,
+  .am-elig__grid--2 {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .am-elig__icon {
+    width: 55px;
+    height: 55px;
+    margin-bottom: 15px;
+  }
+  .am-elig__card {
+    padding: 25px 24px;
+  }
+}
+
+/* Executive visual Admission Process & Documents Required (components/CountryAdmissionSection.tsx) */
+.am-adm {
+  background: linear-gradient(180deg, #f3f7fe 0%, #f8fbff 22%, #f4f7fc 100%);
+  border-top: 1px solid #e2e8f4;
+  border-bottom: 1px solid #e2e8f4;
+  padding: 52px 20px;
+  font-family: Roboto, sans-serif;
+  color: #334155;
+}
+
+.am-adm__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-adm__head {
+  margin-bottom: 22px;
+}
+
+.am-adm__title {
+  margin: 0 0 10px;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.am-adm__title-accent {
+  color: #0b1c3c;
+}
+
+.am-adm__lead {
+  margin: 0 0 8px;
+  max-width: 100%;
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: #475569;
+}
+
+.am-adm__lead:last-child {
+  margin-bottom: 0;
+}
+
+/* 5-item Horizontal Quick-Stat Strip */
+.am-adm__stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(13, 50, 116, 0.045);
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+
+.am-adm__stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-right: 1px solid #e7edf6;
+}
+
+.am-adm__stat:last-child {
+  border-right: none;
+}
+
+.am-adm__stat-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #eff5fe;
+  color: #155bc5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-adm__stat-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.am-adm__stat-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.am-adm__stat-label {
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.am-adm__stat-val {
+  font-family: Roboto, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #334155;
+  margin-top: 2px;
+}
+
+/* Shared White Card Shell */
+.am-adm__card {
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(13, 50, 116, 0.045);
+  padding: 24px 26px;
+}
+
+.am-adm__card-title {
+  margin: 0;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+}
+
+/* 2-Column Main Grid */
+.am-adm__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.am-adm__steps-card .am-adm__card-title {
+  margin-bottom: 18px;
+}
+
+.am-adm__steps {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.am-adm__steps::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  background: #155bc5;
+  opacity: 0.35;
+}
+
+.am-adm__step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.am-adm__step-num {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #155bc5;
+  color: #ffffff;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(21, 91, 197, 0.25);
+}
+
+.am-adm__step-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 16px;
+  background: #f8fbff;
+  border: 1px solid #e7edf6;
+  border-radius: 10px;
+}
+
+.am-adm__step-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #ebf3fe;
+  color: #155bc5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.am-adm__step-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.am-adm__step-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.am-adm__step-title {
+  margin: 0 0 3px;
+  color: #0f172a !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.am-adm__step-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.am-adm__step-desc a {
+  color: #155bc5 !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.am-adm__step-desc a:hover {
+  color: #de8017 !important;
+}
+
+/* Right Documents Card */
+.am-adm__docs-card {
+  position: sticky;
+  top: 96px;
+}
+
+.am-adm__docs-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e7edf6;
+}
+
+.am-adm__docs-head-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #ebf3fe;
+  color: #155bc5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-adm__docs-head-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.am-adm__docs-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.am-adm__doc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.am-adm__check {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #22a06b;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.am-adm__check svg {
+  width: 11px;
+  height: 11px;
+}
+
+.am-adm__docs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+}
+
+.am-adm__note-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  color: #d97706;
+  margin-top: 1px;
+}
+
+.am-adm__note-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.am-adm__docs-note p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #451a03;
+}
+
+/* Bottom 6-Column NMC Requirements Card */
+.am-adm__nmc-card {
+  margin-top: 22px;
+  padding: 24px 26px;
+}
+
+.am-adm__nmc-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e7edf6;
+}
+
+.am-adm__nmc-badge {
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #ebf3fe;
+  border: 1px solid #d4e3fa;
+  color: #155bc5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-adm__nmc-badge svg {
+  width: 25px;
+  height: 25px;
+}
+
+.am-adm__nmc-title {
+  margin: 0 0 4px;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.am-adm__nmc-intro {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.am-adm__nmc-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.am-adm__nmc-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-right: 1px solid #e7edf6;
+}
+
+.am-adm__nmc-item:last-child {
+  border-right: none;
+}
+
+.am-adm__nmc-icon {
+  width: 34px;
+  height: 34px;
+  color: #155bc5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-adm__nmc-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.am-adm__nmc-text {
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.am-adm__nmc-foot {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #e7edf6;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #475569;
+  text-align: center;
+}
+
+@media (max-width: 1024px) {
+  .am-adm__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .am-adm__stat {
+    border-bottom: 1px solid #e7edf6;
+  }
+  .am-adm__nmc-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  .am-adm__nmc-item:nth-child(3n) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .am-adm__layout {
+    grid-template-columns: 1fr;
+  }
+  .am-adm__docs-card {
+    position: static;
+  }
+}
+
+@media (max-width: 767px) {
+  .am-adm {
+    padding: 36px 16px;
+  }
+  .am-adm__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .am-adm__stat {
+    padding: 14px 12px;
+  }
+  .am-adm__card {
+    padding: 20px 16px;
+  }
+  .am-adm__steps::before {
+    display: none;
+  }
+  .am-adm__step {
+    align-items: flex-start;
+  }
+  .am-adm__step-panel {
+    padding: 12px;
+    gap: 10px;
+  }
+  .am-adm__step-icon {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .am-adm__nmc-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .am-adm__nmc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .am-adm__nmc-item:nth-child(3n) {
+    border-right: 1px solid #e7edf6;
+  }
+  .am-adm__nmc-item:nth-child(2n) {
+    border-right: none;
+  }
+}
+
+/* Interactive Year-Wise MBBS Syllabus Section (components/CountrySyllabusSection.tsx) */
+.am-syl {
+  background: #f8fbff;
+  border-bottom: 1px solid #e2e8f4;
+  padding: 52px 20px;
+  font-family: Roboto, sans-serif;
+  color: #334155;
+}
+
+.am-syl__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Clean light header (no dark blue background) with 2×2 Stat Card */
+.am-syl__banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 0 0 28px;
+  border-radius: 0;
+  border-bottom: 1px solid #e2e8f4;
+  background: none;
+  color: #0b1c3c;
+  margin-bottom: 28px;
+  box-shadow: none;
+}
+
+.am-syl__banner-pill {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 11px;
+  border-radius: 3px;
+  border: 1px solid #cddcf3;
+  background: #f2f7fe;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0d3274;
+}
+
+.am-syl__banner-title {
+  margin: 0 0 10px;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.55rem, 2.7vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.am-syl__banner-sub {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.58;
+  color: #475569;
+}
+
+.am-syl__banner-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f2f7fe;
+  border: 1px solid #d7e2f1;
+}
+
+.am-syl__bstat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2eaf6;
+  color: #0f172a;
+}
+
+.am-syl__bstat-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #eff5fe;
+  color: #155bc5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-syl__bstat-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.am-syl__bstat-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.am-syl__bstat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.am-syl__bstat-copy strong {
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0b1c3c;
+  margin-top: 2px;
+}
+
+/* Main Interactive 2-Column Layout */
+.am-syl__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.82fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.am-syl__section-title {
+  margin: 0 0 6px;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.32rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.am-syl__section-sub {
+  margin: 0 0 18px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+/* Year 1–6 Tabs (scoped with !important to override Elementor global button styles) */
+.am-syl__tablist {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.am-syl .am-syl__tablist button.am-syl__tab {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 11px 6px !important;
+  border-radius: 8px !important;
+  border: 1px solid #d7e2f1 !important;
+  background: #edf3fc !important;
+  color: #0f172a !important;
+  cursor: pointer;
+  font-family: Raleway, Montserrat, sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  text-align: center !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.am-syl .am-syl__tablist button.am-syl__tab:hover {
+  background: #e1ebfa !important;
+  border-color: #b7cef0 !important;
+  color: #0b2c6f !important;
+}
+
+.am-syl .am-syl__tablist button.am-syl__tab.is-active {
+  background: #0b2c6f !important;
+  border-color: #0b2c6f !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(11, 44, 111, 0.22) !important;
+}
+
+.am-syl .am-syl__tablist button.am-syl__tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 7px solid #0b2c6f;
+}
+
+.am-syl .am-syl__tab-year {
+  display: block !important;
+  width: 100%;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.am-syl .am-syl__tab-sub {
+  display: block !important;
+  width: 100%;
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.88;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Active Year Detail Panel */
+.am-syl__panel {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 26px 28px;
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-radius: 14px;
+  box-shadow: 0 6px 22px rgba(13, 50, 116, 0.05);
+}
+
+.am-syl__panel[hidden] {
+  display: none;
+}
+
+.am-syl__illus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-syl__illus svg {
+  width: 170px;
+  height: auto;
+  display: block;
+}
+
+.am-syl__panel-pill {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #ebf3fe;
+  border: 1px solid #b9d3fa;
+  color: #0b2c6f;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.am-syl__panel-title {
+  margin: 0 0 6px;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.38rem;
+  font-weight: 800;
+  line-height: 1.22;
+}
+
+.am-syl__panel-desc {
+  margin: 0 0 14px;
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.am-syl__subjects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 18px;
+}
+
+.am-syl__subject {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.89rem;
+  line-height: 1.4;
+  color: #1e293b;
+}
+
+.am-syl__check {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #155bc5;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.am-syl__check svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* Right Key Takeaways Sidebar */
+.am-syl__aside {
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-radius: 14px;
+  padding: 20px 20px;
+  box-shadow: 0 6px 22px rgba(13, 50, 116, 0.05);
+}
+
+.am-syl__aside-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e7edf6;
+}
+
+.am-syl__aside-badge {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #eff5fe;
+  color: #155bc5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.am-syl__aside-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.am-syl__aside-title {
+  margin: 0;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.am-syl__takeaways {
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-syl__tk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef2f7;
+  font-size: 0.87rem;
+  line-height: 1.4;
+}
+
+.am-syl__tk-row:last-child {
+  border-bottom: none;
+}
+
+.am-syl__tk-icon {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  color: #155bc5;
+  margin-top: 1px;
+}
+
+.am-syl__tk-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.am-syl__tk-row dt {
+  display: inline;
+  font-weight: 700;
+  color: #0f172a;
+  margin-right: 4px;
+}
+
+.am-syl__tk-row dd {
+  display: inline;
+  margin: 0;
+  color: #334155;
+}
+
+.am-syl__aside-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+}
+
+.am-syl__note-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: #d97706;
+  margin-top: 1px;
+}
+
+.am-syl__note-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.am-syl__aside-note p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #451a03;
+}
+
+/* Full-Width Clinical Training Strip */
+.am-syl__clinical-bar {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 16px 24px;
+  background: #edf4fe;
+  border: 1px solid #d4e2f5;
+  border-radius: 12px;
+}
+
+.am-syl__clinical-head {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 22px;
+  border-right: 1px solid #c6d7ef;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0b1c3c;
+  white-space: nowrap;
+}
+
+.am-syl__clinical-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #155bc5;
+}
+
+.am-syl__clinical-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.am-syl__clinical-text {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.am-syl__important {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+}
+
+.am-syl__important p {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: #451a03;
+}
+
+/* 4-Stage Progression Overview */
+.am-syl__prog-block {
+  margin-top: 34px;
+  padding-top: 28px;
+  border-top: 1px solid #e2e8f4;
+}
+
+.am-syl__subhead {
+  margin: 0 0 8px;
+  color: #0b1c3c !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.2rem, 2vw, 1.42rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.am-syl__sublead {
+  margin: 0 0 18px;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.am-syl__prog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.am-syl__prog-card {
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-top: 3px solid #0b2c6f;
+  border-radius: 10px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.am-syl__prog-period {
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #0b2c6f;
+  line-height: 1.2;
+}
+
+.am-syl__prog-stage {
+  margin: 2px 0 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.am-syl__prog-tag {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: #e7f0fc;
+  color: #0b2c6f;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.am-syl__prog-desc {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: #475569;
+}
+
+.am-syl__prog-label {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.am-syl__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.am-syl__chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f4f7fc;
+  border: 1px solid #d4e0f2;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.am-syl__prog-note {
+  margin: 14px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+/* 8-Point NMC Checklist Card */
+.am-syl__nmc-card {
+  margin-top: 26px;
+  background: #ffffff;
+  border: 1px solid #d7e2f1;
+  border-left: 4px solid #0b2c6f;
+  border-radius: 10px;
+  padding: 24px 26px;
+}
+
+.am-syl__nmc-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 28px;
+}
+
+.am-syl__nmc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.am-syl__nmc-num {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0b2c6f;
+  color: #ffffff;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+@media (max-width: 1024px) {
+  .am-syl__banner {
+    grid-template-columns: 1fr;
+  }
+  .am-syl__main {
+    grid-template-columns: 1fr;
+  }
+  .am-syl__prog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .am-syl {
+    padding: 36px 16px;
+  }
+  .am-syl__banner {
+    padding: 0 0 22px;
+  }
+  .am-syl__banner-stats {
+    grid-template-columns: 1fr;
+  }
+  .am-syl__tablist {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .am-syl .am-syl__tablist button.am-syl__tab.is-active::after {
+    display: none;
+  }
+  .am-syl__panel {
+    grid-template-columns: 1fr;
+    padding: 20px 16px;
+    gap: 16px;
+  }
+  .am-syl__illus svg {
+    width: 120px;
+  }
+  .am-syl__subjects,
+  .am-syl__prog-grid,
+  .am-syl__nmc-grid {
+    grid-template-columns: 1fr;
+  }
+  .am-syl__clinical-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+  }
+  .am-syl__clinical-head {
+    padding-right: 0;
+    border-right: none;
+  }
+}
+
+/* Minimal, editorial Student Life, Safety & Challenges (components/CountrySafetySection.tsx) */
+.am-safety {
+  background: #fafbfd;
+  border-top: 1px solid #e7edf5;
+  border-bottom: 1px solid #e7edf5;
+  padding: 44px 20px;
+  font-family: Roboto, sans-serif;
+  color: #2b2f36;
+}
+
+.am-safety__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-safety__eyebrow {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 5px 12px;
+  border: 1px solid #cbd5e1;
+  color: #00267c;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.am-safety__title {
+  margin: 0 0 14px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.6rem, 2.9vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.am-safety__lead {
+  margin: 0 0 32px;
+  max-width: 100%;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #374151;
+}
+
+.am-safety__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 48px;
+}
+
+.am-safety__col {
+  min-width: 0;
+}
+
+.am-safety__subhead {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dde5f0;
+  color: #111827 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.am-safety__list {
+  list-style: disc;
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.am-safety__list li {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: #374151;
+}
+
+.am-safety__list li::marker {
+  color: #00267c;
+}
+
+.am-safety__list strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+.am-safety__advisory {
+  margin: 30px 0 0;
+  padding: 12px 16px;
+  border-left: 3px solid #00267c;
+  background: #ffffff;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #4b5563;
+}
+
+@media (max-width: 860px) {
+  .am-safety__grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .am-safety {
+    padding: 44px 16px;
+  }
+  .am-safety__lead {
+    margin-bottom: 24px;
+  }
+}
+
+/* Clean, minimal About <Country> overview & verified fact table (components/CountryAboutSection.tsx) */
+.am-about {
+  background: #ffffff;
+  border-top: 1px solid #e7edf5;
+  border-bottom: 1px solid #e7edf5;
+  padding: 40px 20px;
+  font-family: Roboto, sans-serif;
+  color: #2b2f36;
+}
+
+.am-about__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-about__eyebrow {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 5px 12px;
+  border: 1px solid #cbd5e1;
+  color: #00267c;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.am-about__title {
+  margin: 0 0 16px;
+  color: #161616 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.am-about__prose {
+  max-width: 100%;
+  margin: 0 0 28px;
+}
+
+.am-about__prose p {
+  margin: 0 0 12px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #374151;
+}
+
+.am-about__prose p:last-child {
+  margin-bottom: 0;
+}
+
+.am-about__table-wrap {
+  border: 1px solid #dce4f1;
+  border-radius: 6px;
+}
+
+.am-about__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 0.95rem;
+}
+
+.am-about__caption {
+  caption-side: top;
+  text-align: left;
+  padding: 11px 16px;
+  background: #f8fafd;
+  border-bottom: 1px solid #dce4f1;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.am-about__table thead th {
+  background: #00267c;
+  color: #ffffff;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 2px solid #001c5c;
+}
+
+.am-about__table tbody tr {
+  border-bottom: 1px solid #e7edf6;
+}
+
+.am-about__table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.am-about__table tbody tr:nth-child(even) {
+  background: #f8fafd;
+}
+
+.am-about__table tbody th {
+  width: 280px;
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: top;
+  color: #00267c;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.am-about__table tbody td {
+  padding: 12px 16px;
+  vertical-align: top;
+  color: #374151;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .am-about {
+    padding: 44px 16px;
+  }
+  .am-about__table tbody th {
+    width: 150px;
+    padding: 10px 12px;
+  }
+  .am-about__table thead th,
+  .am-about__table tbody td {
+    padding: 10px 12px;
+  }
+}
+
+/* Minimal, formal University Directory (components/UniversityLinks.tsx) */
+.am-dir {
+  background: #ffffff;
+  border-top: 1px solid #e5e9f0;
+  padding: 40px 20px 32px;
+  font-family: Roboto, sans-serif;
+  color: #1f2937;
+}
+
+.am-dir__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-dir__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #d5dde9;
+  margin-bottom: 8px;
+}
+
+.am-dir__eyebrow {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.am-dir__title {
+  margin: 0;
+  color: #111827 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.am-dir__count {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.am-dir__lead {
+  margin: 14px 0 8px;
+  max-width: 72ch;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: #4b5563;
+}
+
+.am-dir__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+}
+
+.am-dir__item {
+  border-bottom: 1px solid #edf1f7;
+}
+
+.am-dir .am-dir__link,
+.am-dir .am-dir__link:visited {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 2px;
+  color: #1e293b !important;
+  font-size: 0.94rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.am-dir__arrow {
+  flex-shrink: 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.am-dir .am-dir__link:hover,
+.am-dir .am-dir__link:focus-visible {
+  color: #00267c !important;
+}
+
+.am-dir .am-dir__link:hover .am-dir__arrow,
+.am-dir .am-dir__link:focus-visible .am-dir__arrow {
+  color: #00267c;
+  transform: translateX(3px);
+}
+
+.am-dir__note {
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #edf1f7;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: #4b5563;
+}
+
+.am-dir__note a,
+.am-dir__note a:visited {
+  color: #00267c !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.am-dir__note a:hover {
+  color: #de8017 !important;
+}
+
+/* Minimal, formal Essential Reading strip (components/GuideLinks.tsx) */
+.am-guides-strip {
+  background: #fafbfd;
+  border-top: 1px solid #e5e9f0;
+  /* Extra bottom padding clears the footer's overlapping callback card (margin-top: -5em). */
+  padding: 44px 20px 144px;
+  font-family: Roboto, sans-serif;
+  color: #1f2937;
+}
+
+.am-guides-strip__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.am-guides-strip__eyebrow {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.am-guides-strip__title {
+  margin: 0 0 22px;
+  color: #111827 !important;
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.am-guides-strip__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.am-guides-strip .am-guides-strip__link,
+.am-guides-strip .am-guides-strip__link:visited {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #dde5f0;
+  border-left: 3px solid #cbd5e1;
+  border-radius: 2px;
+  color: #111827 !important;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.am-guides-strip .am-guides-strip__link:hover,
+.am-guides-strip .am-guides-strip__link:focus-visible {
+  border-color: #c5d0e6;
+  border-left-color: #00267c;
+  background: #ffffff;
+}
+
+.am-guides-strip__text {
+  font-family: Raleway, Montserrat, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1e293b;
+}
+
+.am-guides-strip__meta {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #00267c;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 960px) {
+  .am-dir__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .am-dir {
+    padding: 40px 16px 28px;
+  }
+  .am-dir__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .am-dir__grid {
+    grid-template-columns: 1fr;
+  }
+  .am-guides-strip {
+    /* Clears the footer callback card's deeper mobile overlap (margin-top: -7em). */
+    padding: 36px 16px 156px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 767px) {
+  .am-guides-strip {
+    padding: 40px 16px 156px;
+  }
+}
+
+/* Center lone university card in Moldova & Vietnam guides and hub pages */
+.am-country-body .elementor-posts-container.elementor-grid:has(> article.elementor-post:only-child) {
+  display: flex !important;
+  justify-content: center !important;
+}
+.am-country-body .elementor-posts-container.elementor-grid:has(> article.elementor-post:only-child) > article.elementor-post {
+  width: 100% !important;
+  max-width: 360px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
