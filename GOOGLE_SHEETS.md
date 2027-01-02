@@ -23,18 +23,23 @@ This document serves as a permanent reference for the Google Sheets form submiss
 The system writes data to 6 separate tabs in the Google Sheet:
 
 1. **`University Form`**
-   * Columns: `Timestamp`, `Page URL`, `Name`, `Email`, `Mobile Number`
+   * Columns: `Timestamp`, `Page URL`, `Name`, `Email`, `Mobile Number`, `State`, `Preferred Country`
 2. **`Admission Form (Homepage)`**
-   * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `Preferred Country`, `Preferred University`, `Uploaded Files`
+   * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `Preferred Country`, `Preferred University`, `Uploaded Files`, `State`
+   * The file upload is no longer asked; the `Uploaded Files` column stays for older leads.
 3. **`Admission Form (Inner Country)`**
-   * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `Preferred Country`, `Preferred University`
+   * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `Preferred Country`, `Preferred University`, `State`
 4. **`Admission Form (Popup)`**
    * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`, `Email Address`, `NEET Marks`, `State`, `City`, `Preferred Country`
    * `NEET Marks` and `City` are no longer asked in the popup; the columns stay for older leads. **Add the `Preferred Country` header to this tab**: the script only writes values whose header exists in row 1.
 5. **`Contact Form`**
-   * Columns: `Timestamp`, `Page URL`, `Name`, `Phone`, `Email`
+   * Columns: `Timestamp`, `Page URL`, `Name`, `Phone`, `Email`, `State`, `Preferred Country`
 6. **`Footer Admission`**
    * Columns: `Timestamp`, `Page URL`, `Full Name`, `Mobile Number`
+
+**Add the new headers to row 1 of each tab** (`State` in `University Form`, `Contact Form` and both other `Admission Form` tabs; `Preferred Country` in `University Form` and `Contact Form`): the script only writes values whose header exists.
+
+Every form also goes to the CRM as a new lead. Country and university options come from the CRM's lists.
 
 ## Email Notifications
 

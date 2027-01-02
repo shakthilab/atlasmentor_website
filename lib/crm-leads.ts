@@ -1,7 +1,8 @@
-// Sends the popup form to the CRM, where it becomes a new lead with the source
+// Sends the enquiry forms to the CRM, where each becomes a new lead with the source
 // "Website form". Called from the browser, not our server, so the CRM's
 // per-visitor rate limit sees the visitor's own address.
 import { CRM_API_URL } from '@/lib/crm-api';
+import { selectedCode } from '@/lib/website-options';
 
 const CONTACT = 'or reach us directly on WhatsApp +91 7859033144 or call +91 8226888163.';
 
@@ -18,18 +19,23 @@ const FIELD_MESSAGES: Record<string, string> = {
   fullName: 'Please enter your full name (at most 100 characters).',
   state: 'Please enter your state (at most 100 characters).',
   country: 'Please choose your preferred country again.',
+  university: 'Please choose your preferred university again.',
 };
 
+// The forms name their fields differently; data-crm says which CRM answer each one is.
+export function crmField<T extends HTMLInputElement | HTMLSelectElement>(form: HTMLFormElement, answer: string): T | null {
+  return form.querySelector<T>(`[data-crm="${answer}"]`);
+}
+
 export function isCrmForm(form: HTMLFormElement): boolean {
-  return form.querySelector('#form-field-popup_country') !== null;
+  return crmField(form, 'phone') !== null;
 }
 
 export async function sendToCrm(
   form: HTMLFormElement,
-  fields: Record<string, string>,
   turnstileToken: string
 ): Promise<CrmResult> {
-  const select = form.querySelector<HTMLSelectElement>('#form-field-popup_country');
+  const text = (answer: string) => crmField<HTMLInputElement>(form, answer)?.value || '';
   let response: Response;
   try {
     response = await fetch(`${CRM_API_URL}/api/v1/website/leads`, {
@@ -38,11 +44,13 @@ export async function sendToCrm(
       headers: { 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(20000),
       body: JSON.stringify({
-        fullName: fields['form_fields[email]'] || '', // the name is under "email" in this form
-        phone: fields['form_fields[field_d414596]'] || '',
-        email: fields['form_fields[field_171c35b]'] || null,
-        state: fields['form_fields[field_55f4d96]'] || '',
-        country: select?.selectedOptions[0]?.dataset.code || '',
+        fullName: text('fullName'),
+        phone: text('phone'),
+        email: text('email') || null,
+        // Left out by the forms that don't ask for them.
+        state: text('state') || undefined,
+        country: selectedCode(crmField(form, 'country')) || undefined,
+        university: selectedCode(crmField(form, 'university')) || undefined,
         turnstileToken,
       }),
     });

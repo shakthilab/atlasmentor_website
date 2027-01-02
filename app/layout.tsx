@@ -12,6 +12,7 @@ import Popup from "@/components/Popup";
 import BodyClassManager from "@/components/BodyClassManager";
 import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FormHandlerClient from "@/components/FormHandlerClient";
+import EnquiryForms from "@/components/EnquiryForms";
 import EnquiryClickTracking from "@/components/EnquiryClickTracking";
 import MetaPixelRouteTracking from "@/components/MetaPixelRouteTracking";
 import { META_PIXEL_ID } from "@/lib/meta-pixel";
@@ -156,6 +157,7 @@ export default function RootLayout({
         <BodyClassManager />
         <ElementorInteractions />
         <FormHandlerClient />
+        <EnquiryForms />
         <EnquiryClickTracking />
         {/* Route-change PageViews; the Pixel's own pushState tracking is off (see snippet). */}
         <MetaPixelRouteTracking />

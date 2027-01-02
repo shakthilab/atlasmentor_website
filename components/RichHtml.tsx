@@ -205,6 +205,16 @@ export default function RichHtml({ html, prioritizeFirstImage = true }: { html: 
         });
       }
 
+      // EnquiryForms replaces these options with the CRM's list, so React must not
+      // manage them: updating options that are gone would crash a page change.
+      if (domNode.name === "select" && domNode.attribs?.["data-crm"]) {
+        return React.createElement("select", {
+          ...attributesToProps(domNode.attribs, "select"),
+          suppressHydrationWarning: true,
+          dangerouslySetInnerHTML: { __html: serializeDom(domNode.children) },
+        });
+      }
+
       if (domNode.name !== "img") return undefined;
 
       const attribs = domNode.attribs || {};

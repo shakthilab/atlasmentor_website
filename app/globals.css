@@ -177,6 +177,12 @@ html:not(.js) .elementor-invisible {
   max-width: 100% !important;
 }
 
+/* The captcha takes no room until the visitor starts filling in the form
+   (lib/turnstile.ts) */
+[data-turnstile-row]:not([data-shown]) {
+  display: none !important;
+}
+
 /* Popup form: make the country select match the text inputs beside it, with
    placeholder-grey text until a country is chosen */
 #elementor-popup-modal-664 .elementor-select-wrapper select {
@@ -190,36 +196,6 @@ html:not(.js) .elementor-invisible {
 
 #elementor-popup-modal-664 .elementor-select-wrapper select option {
   color: #333333;
-}
-
-/* Style the file upload field container to match other textual fields */
-.elementor-upload-field {
-  width: 100% !important;
-  font-family: Roboto, sans-serif !important;
-  font-size: 14px !important;
-  color: #727272 !important;
-  background-color: #ffffff !important;
-  border: 1px solid #dadada !important;
-  border-radius: 3px !important;
-  padding: 4px 6px !important;
-  box-sizing: border-box !important;
-  cursor: pointer !important;
-}
-
-/* Style the file input button inside the input element */
-.elementor-upload-field::file-selector-button {
-  border: 1px solid #cccccc !important;
-  background-color: #f3f3f3 !important;
-  padding: 4px 10px !important;
-  border-radius: 2px !important;
-  font-size: 13px !important;
-  cursor: pointer !important;
-  color: #333333 !important;
-  margin-right: 10px !important;
-}
-
-.elementor-upload-field::file-selector-button:hover {
-  background-color: #e5e5e5 !important;
 }
 
 /* ===== MBBS Atlas Country Cards — exact match to live atlasmentor.com =====

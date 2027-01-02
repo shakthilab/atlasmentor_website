@@ -3,16 +3,16 @@
 import { useEffect } from 'react';
 import { trackEvent } from '@/lib/analytics';
 import { isCrmForm, sendToCrm } from '@/lib/crm-leads';
-import { TURNSTILE_FIELD, resetTurnstile, turnstileEnabled } from '@/lib/turnstile';
+import { TURNSTILE_FIELD, resetTurnstile, turnstileEnabled, turnstileToken } from '@/lib/turnstile';
 
 // Mirrors the form-variant detection in app/api/leads/route.ts so GA4 lead
 // events can be segmented the same way as the Google Sheet tabs. Only
 // non-personal fields are read here.
 function describeLead(formName: string, fields: Record<string, string>) {
   let formVariant = formName;
-  let countryInterest: string | undefined;
+  let countryInterest: string | undefined = fields['form_fields[country]'];
   if (formName === 'Admission Form') {
-    if ('form_fields[field_6b7cd2c][]' in fields) {
+    if (fields['form_id'] === '95802be' || 'form_fields[field_6b7cd2c][]' in fields) {
       formVariant = 'Admission Form (Homepage)';
       countryInterest = fields['form_fields[field_e023343]'];
     } else if ('form_fields[popup_country]' in fields) {
@@ -24,7 +24,7 @@ function describeLead(formName: string, fields: Record<string, string>) {
     }
   }
   // Defensive allow-list: the field is a fixed <select> ("MBBS In Georgia"…,
-  // or one of the two undecided answers in the popup),
+  // or one of the two undecided answers),
   // so anything else is dropped rather than risk sending free text to GA4.
   const safeCountry = countryInterest && /^(MBBS In [A-Za-z ]{2,30}|Not Decided Yet|Need Assistance in Choosing a Country)$/.test(countryInterest) ? countryInterest : undefined;
   return { formVariant, countryInterest: safeCountry };
@@ -131,13 +131,13 @@ export default function FormHandlerClient() {
         data[key] = value.toString();
       });
       // Single-use and not an answer: keep it out of the Sheet and the lead ID.
-      const turnstileToken = data[TURNSTILE_FIELD] || '';
       delete data[TURNSTILE_FIELD];
 
       // form_submit: a submission attempt that passed browser validation.
       // Compare with generate_lead to see how many attempts fail.
       trackEvent('form_submit', formParams(form, data));
       const leadId = leadIdFor(form, data);
+      let token = '';
 
       const sendToSheet = (keepalive: boolean) =>
         fetch('/api/leads/', {
@@ -158,12 +158,14 @@ export default function FormHandlerClient() {
         let stored = false;
         let result: { success?: boolean; delivered?: boolean | null; message?: string } = {};
 
-        // The popup goes to the CRM first, with its captcha token. Without a
+        // Enquiries go to the CRM first, with its captcha token. Without a
         // site key (not set up yet) it goes to the Sheet only, as before.
-        const crm = !turnstileEnabled || !isCrmForm(form)
+        const useCrm = turnstileEnabled && isCrmForm(form);
+        if (useCrm) token = await turnstileToken(form);
+        const crm = !useCrm
           ? null
-          : turnstileToken
-            ? await sendToCrm(form, data, turnstileToken)
+          : token
+            ? await sendToCrm(form, token)
             : { status: 'rejected' as const, message: CAPTCHA_MESSAGE };
 
         if (crm?.status === 'saved') {
@@ -223,7 +225,7 @@ export default function FormHandlerClient() {
           }
           submitButton.disabled = false;
         }
-        if (turnstileToken) resetTurnstile(form);
+        if (token) resetTurnstile(form);
         submittingForms.delete(form);
       }
     };

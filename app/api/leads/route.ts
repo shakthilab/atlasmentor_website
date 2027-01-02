@@ -28,17 +28,20 @@ function getMappedPayload(formName: string, fields: Record<string, string>, url:
     payload['Name'] = safeFields['form_fields[name]'] || '';
     payload['Email'] = safeFields['form_fields[email]'] || '';
     payload['Mobile Number'] = safeFields['form_fields[field_f4cabbb]'] || '';
+    payload['State'] = safeFields['form_fields[state]'] || '';
+    payload['Preferred Country'] = safeFields['form_fields[country]'] || '';
   } else if (formName === 'Admission Form') {
     // Detect popup vs homepage vs inner country pages
-    if ('form_fields[field_6b7cd2c][]' in safeFields) {
-      // Homepage version
+    if (safeFields['form_id'] === '95802be' || 'form_fields[field_6b7cd2c][]' in safeFields) {
+      // Homepage version. The second check is its removed file upload, still
+      // sent by pages that were open or cached before the field went away.
       targetSheet = 'Admission Form (Homepage)';
       payload['Full Name'] = safeFields['form_fields[email]'] || ''; // Name is submitted under "email" key
       payload['Mobile Number'] = safeFields['form_fields[field_d414596]'] || '';
       payload['Email Address'] = safeFields['form_fields[field_171c35b]'] || '';
+      payload['State'] = safeFields['form_fields[state]'] || '';
       payload['Preferred Country'] = safeFields['form_fields[field_e023343]'] || '';
       payload['Preferred University'] = safeFields['form_fields[field_55f4d96]'] || '';
-      payload['Uploaded Files'] = safeFields['form_fields[field_6b7cd2c][]'] || '';
     } else if ('form_fields[popup_country]' in safeFields) {
       // Popup version
       targetSheet = 'Admission Form (Popup)';
@@ -63,6 +66,7 @@ function getMappedPayload(formName: string, fields: Record<string, string>, url:
       payload['Full Name'] = safeFields['form_fields[email]'] || '';
       payload['Mobile Number'] = safeFields['form_fields[field_d414596]'] || '';
       payload['Email Address'] = safeFields['form_fields[field_171c35b]'] || '';
+      payload['State'] = safeFields['form_fields[state]'] || '';
       payload['Preferred Country'] = safeFields['form_fields[field_e023343]'] || '';
       payload['Preferred University'] = safeFields['form_fields[field_55f4d96]'] || '';
     }
@@ -71,6 +75,8 @@ function getMappedPayload(formName: string, fields: Record<string, string>, url:
     payload['Name'] = safeFields['form_fields[name]'] || '';
     payload['Phone'] = safeFields['form_fields[field_f77c348]'] || '';
     payload['Email'] = safeFields['form_fields[email]'] || '';
+    payload['State'] = safeFields['form_fields[state]'] || '';
+    payload['Preferred Country'] = safeFields['form_fields[country]'] || '';
   } else if (formName === 'Footer Admission') {
     targetSheet = 'Footer Admission';
     payload['Full Name'] = safeFields['form_fields[email]'] || '';
