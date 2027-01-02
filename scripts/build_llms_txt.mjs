@@ -27,7 +27,7 @@ Key facts:
 - Founded/operated by: Elitestudy Abroad Pvt. Ltd.
 - Primary audience: Indian students preparing for MBBS study abroad, typically after qualifying NEET-UG.
 - Countries covered: ${COUNTRIES.join(", ")}.
-- Contact: info@atlasmentor.com, +91-7859033144 (WhatsApp), +91-8226888163, +91-9220582597 (admissions).
+- Contact: info@atlasmentor.com, +91-9220582597 (WhatsApp, admissions), +91-8226888163.
 - About the company: ${SITE}/about/
 - Founder and content reviewer: Dr. Jitesh Kumar (${SITE}/dr-jitesh-kumar/)`;
 

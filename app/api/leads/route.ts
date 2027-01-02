@@ -11,7 +11,7 @@ export const maxDuration = 30;
 // Shown to the visitor whenever a lead could not be stored, so nobody is told
 // "success" for an enquiry the team never receives.
 const FALLBACK_CONTACT =
-  'Please try again in a minute, or reach us directly on WhatsApp +91 7859033144 or call +91 8226888163.';
+  'Please try again in a minute, or reach us directly on WhatsApp +91 9220582597 or call +91 8226888163.';
 
 // Helper to map raw form fields to clean Google Sheet headers
 function getMappedPayload(formName: string, fields: Record<string, string>, url: string, timestamp: string) {

@@ -261,12 +261,12 @@ const ORGANIZATION_NODE = {
     addressRegion: "Uttar Pradesh",
     addressCountry: "IN",
   },
-  // The three numbers published in the header and footer, each labelled the
-  // way the footer labels it (WhatsApp, Call, Admissions).
+  // The numbers published in the header and footer, in the footer's order:
+  // WhatsApp, Call, Admissions (WhatsApp and Admissions share one number).
   contactPoint: [
     {
       "@type": "ContactPoint",
-      telephone: "+91-7859033144",
+      telephone: "+91-9220582597",
       contactType: "customer service",
       email: "info@atlasmentor.com",
       availableLanguage: ["English", "Hindi"],

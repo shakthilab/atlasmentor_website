@@ -4,7 +4,7 @@
 import { CRM_API_URL } from '@/lib/crm-api';
 import { selectedCode } from '@/lib/website-options';
 
-const CONTACT = 'or reach us directly on WhatsApp +91 7859033144 or call +91 8226888163.';
+const CONTACT = 'or reach us directly on WhatsApp +91 9220582597 or call +91 8226888163.';
 
 export type CrmResult =
   | { status: 'saved' }

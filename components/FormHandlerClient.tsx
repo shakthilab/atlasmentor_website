@@ -73,10 +73,10 @@ function leadIdFor(form: HTMLFormElement, fields: Record<string, string>): strin
 }
 
 const CAPTCHA_MESSAGE =
-  'Please complete the security check above and try again. If you cannot see it, WhatsApp +91 7859033144 or call +91 8226888163.';
+  'Please complete the security check above and try again. If you cannot see it, WhatsApp +91 9220582597 or call +91 8226888163.';
 
 const NETWORK_ERROR_MESSAGE =
-  'We could not reach our server, so your enquiry was not sent. Please check your connection and try again, or WhatsApp +91 7859033144 / call +91 8226888163.';
+  'We could not reach our server, so your enquiry was not sent. Please check your connection and try again, or WhatsApp +91 9220582597 / call +91 8226888163.';
 
 export default function FormHandlerClient() {
   useEffect(() => {
