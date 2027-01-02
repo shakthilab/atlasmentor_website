@@ -331,3 +331,30 @@ html:not(.js) .elementor-invisible {
 .am-guide-cta h2 { color: #fff; border: 0; padding: 0; margin: 0 0 8px; }
 .am-guide-cta a { display: inline-block; margin-top: 8px; background: #DE8017; color: #fff; padding: 10px 22px; border-radius: 6px; font-weight: 600; text-decoration: none; }
 @media (max-width: 600px) { .am-guide h1 { font-size: 1.6rem; } }
+
+/* Contact page: the offices, phone and email boxes share one size
+   when side by side (stacked on phones, each fits its own text). */
+@media (min-width: 768px) {
+  .elementor-element-35d44d09 .elementor-widget-elementskit-icon-box,
+  .elementor-element-35d44d09 .elementor-widget-container,
+  .elementor-element-35d44d09 .ekit-wid-con,
+  .elementor-element-35d44d09 .elementskit-infobox {
+    box-sizing: border-box;
+    height: 100%;
+  }
+
+  /* The long email address must not stretch its box past the others. */
+  .elementor-element-35d44d09 .elementor-widget-wrap {
+    min-width: 0;
+  }
+
+  .elementor-element-35d44d09 .elementor-widget-container .elementskit-infobox {
+    padding-inline: 15px !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .elementor-element-35d44d09 .elementskit-infobox .box-body p {
+    font-size: 15px !important;
+  }
+}
