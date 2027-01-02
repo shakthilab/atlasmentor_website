@@ -5,7 +5,9 @@ One saved enquiry, from any form, is one Meta **Lead** event. It is sent twice a
 1. **Pixel**, in the browser (`trackMetaLead` in `lib/meta-pixel.ts`), after the CRM or the Google Sheet has stored the enquiry.
 2. **Conversions API**, from the server (`lib/meta-capi.ts`, called by `app/api/leads/route.ts`), for visitors whose browser blocks the Pixel.
 
-Both use the event name `Lead` and the enquiry's lead ID as event ID, so Meta keeps one. A click on Submit, a failed captcha or an enquiry that could not be saved sends nothing. `PageView` is separate and unchanged.
+Both use the event name `Lead` and the enquiry's lead ID as event ID, so Meta keeps one. A click on Submit, a failed captcha or an enquiry that could not be saved sends nothing. `PageView` is separate.
+
+The Pixel loads only on `atlasmentor.com` and its subdomains (`META_PIXEL_HOSTS`), so localhost and Vercel previews send no browser events. The server sends from them only with a test event code.
 
 The server sends name, phone and email only as SHA-256 hashes, plus the visitor's IP address, browser and Meta cookies (`_fbp`, `_fbc`).
 
